@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0f766e">
+<title>Matrik MLM — Member & Admin Portal</title>
+<style>
+/* ============ RESET & BASE ============ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#0f766e;--primary-dark:#0b5d56;--primary-light:#14b8a6;--primary-50:#e6f7f5;
+  --gold:#f59e0b;--gold-dark:#d97706;--gold-50:#fef3c7;
+  --bg:#f1f5f9;--card:#ffffff;--ink:#0f172a;--ink-2:#334155;--muted:#64748b;--line:#e2e8f0;
+  --green:#16a34a;--red:#dc2626;--blue:#2563eb;--purple:#7c3aed;
+  --radius:14px;--radius-sm:10px;--shadow:0 1px 3px rgba(15,23,42,.08),0 1px 2px rgba(15,23,42,.04);
+  --shadow-md:0 4px 12px rgba(15,23,42,.08);
+  --shadow-lg:0 10px 30px rgba(15,23,42,.12);
+  --nav-h:60px;--top-h:54px;
+  --maxw:480px;
+}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;
+  overflow-x:hidden;
+}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+input,select,textarea{font:inherit;color:inherit;width:100%}
+a{color:var(--primary);text-decoration:none}
+.mono{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.hide{display:none!important}
+
+/* ============ LAYOUT ============ */
+#app{min-height:100vh;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;min-height:100vh}
+.screen.active{display:flex}
+
+.topbar{
+  position:sticky;top:0;z-index:30;height:var(--top-h);
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  color:#fff;display:flex;align-items:center;gap:10px;
+  padding:0 14px;box-shadow:var(--shadow);
+}
+.topbar .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;white-space:nowrap}
+.topbar .brand .logo{
+  width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.18);
+  display:flex;align-items:center;justify-content:center;font-size:15px;
+}
+.topbar .spacer{flex:1}
+.topbar .pill{
+  background:rgba(255,255,255,.16);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;
+}
+.topbar .icon-btn{
+  width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  color:#fff;background:rgba(255,255,255,.12);
+}
+.topbar .icon-btn:active{background:rgba(255,255,255,.28)}
+
+.content{
+  flex:1;width:100%;max-width:var(--maxw);margin:0 auto;padding:14px 14px calc(var(--nav-h) + 18px);
+}
+@media(min-width:900px){
+  :root{--maxw:1100px}
+  .content{padding:22px 22px 30px}
+}
+
+/* ============ BOTTOM NAV (mobile) ============ */
+.bottomnav{
+  position:fixed;bottom:0;left:0;right:0;z-index:40;height:var(--nav-h);
+  background:var(--card);border-top:1px solid var(--line);
+  display:flex;justify-content:space-around;align-items:stretch;
+  box-shadow:0 -2px 12px rgba(15,23,42,.06);
+  max-width:var(--maxw);margin:0 auto;
+}
+.bottomnav .nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  color:var(--muted);font-size:10.5px;font-weight:600;padding:6px 2px;position:relative;
+}
+.bottomnav .nav-item svg{width:22px;height:22px}
+.bottomnav .nav-item.active{color:var(--primary)}
+.bottomnav .nav-item.active::before{
+  content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:32px;height:3px;border-radius:0 0 4px 4px;background:var(--primary);
+}
+@media(min-width:900px){
+  .bottomnav{display:none}
+}
+
+/* ============ SIDEBAR (desktop admin) ============ */
+.shell{display:flex;width:100%;max-width:var(--maxw);margin:0 auto;flex:1}
+.sidebar{
+  display:none;width:230px;background:var(--card);border-right:1px solid var(--line);
+  padding:14px 10px;position:sticky;top:var(--top-h);height:calc(100vh - var(--top-h));overflow:auto;
+}
+.sidebar .nav-link{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;
+  color:var(--ink-2);font-weight:600;font-size:14px;margin-bottom:2px;
+}
+.sidebar .nav-link svg{width:18px;height:18px;flex-shrink:0}
+.sidebar .nav-link.active{background:var(--primary-50);color:var(--primary-dark)}
+.sidebar .nav-link:active{background:var(--primary-50)}
+.sidebar .nav-section{font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:700;margin:14px 10px 6px;letter-spacing:.04em}
+@media(min-width:900px){
+  .sidebar{display:block}
+  .admin .content{padding-left:0;padding-right:0}
+}
+
+/* mobile sidebar drawer */
+.drawer-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:55;display:none}
+.drawer-backdrop.open{display:block}
+.drawer{
+  position:fixed;top:0;left:0;bottom:0;width:260px;background:var(--card);z-index:60;
+  transform:translateX(-100%);transition:transform .25s;padding:14px 10px;overflow:auto;
+}
+.drawer.open{transform:translateX(0)}
+.drawer .drawer-head{display:flex;align-items:center;gap:10px;padding:6px 10px 14px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.drawer .drawer-head .brand{font-weight:700;font-size:16px}
+
+/* ============ CARDS ============ */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
+.card.tight{padding:10px}
+.card h3{font-size:14px;color:var(--ink-2);margin-bottom:10px;font-weight:700;display:flex;align-items:center;gap:8px}
+.card h3 .badge{margin-left:auto}
+.section-title{font-size:13px;color:var(--muted);font-weight:700;margin:18px 2px 8px;text-transform:uppercase;letter-spacing:.03em}
+
+/* ============ GRID ============ */
+.grid{display:grid;gap:10px}
+.grid-2{grid-template-columns:1fr 1fr}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:560px){
+  .grid-3,.grid-4{grid-template-columns:1fr 1fr}
+}
+
+/* ============ STAT TILES ============ */
+.stat{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;display:flex;flex-direction:column;gap:4px;position:relative;overflow:hidden}
+.stat .label{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.stat .value{font-size:20px;font-weight:800;color:var(--ink)}
+.stat .sub{font-size:11px;color:var(--muted)}
+.stat.accent{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff}
+.stat.accent .label,.stat.accent .sub{color:rgba(255,255,255,.85)}
+.stat.accent .value{color:#fff}
+.stat.gold{background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:#fff}
+.stat.gold .label,.stat.gold .sub{color:rgba(255,255,255,.9)}
+.stat.gold .value{color:#fff}
+
+/* ============ BUTTONS ============ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:11px 16px;border-radius:10px;font-weight:700;font-size:14px;
+  background:var(--primary);color:#fff;transition:.15s;width:100%;
+}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn svg{width:17px;height:17px}
+.btn.block{display:flex;width:100%}
+.btn.secondary{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.ghost{background:transparent;color:var(--primary)}
+.btn.danger{background:var(--red)}
+.btn.gold{background:var(--gold)}
+.btn.sm{padding:7px 12px;font-size:12.5px;border-radius:8px}
+.btn.outline{background:transparent;border:1.5px solid var(--primary);color:var(--primary)}
+
+/* ============ FORMS ============ */
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:5px}
+.field .hint{font-size:11px;color:var(--muted);margin-top:4px}
+.input,.select,.textarea{
+  width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;
+  background:#fff;font-size:14px;transition:.15s;
+}
+.input:focus,.select:focus,.textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-50)}
+.textarea{resize:vertical;min-height:70px}
+.field-row{display:flex;gap:10px}
+.field-row .field{flex:1}
+.toggle-group{display:flex;gap:8px}
+.toggle-group .opt{
+  flex:1;padding:11px;border:1.5px solid var(--line);border-radius:10px;text-align:center;font-weight:700;font-size:13px;
+}
+.toggle-group .opt.active{border-color:var(--primary);background:var(--primary-50);color:var(--primary-dark)}
+
+/* ============ BADGES ============ */
+.badge{
+  display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;
+  font-size:11px;font-weight:700;background:var(--primary-50);color:var(--primary-dark);
+}
+.badge.green{background:#dcfce7;color:#15803d}
+.badge.red{background:#fee2e2;color:#b91c1c}
+.badge.amber{background:var(--gold-50);color:var(--gold-dark)}
+.badge.blue{background:#dbeafe;color:#1d4ed8}
+.badge.gray{background:#f1f5f9;color:#475569}
+.badge.purple{background:#ede9fe;color:#6d28d9}
+
+/* ============ TABLES ============ */
+.table-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;min-width:100%}
+th,td{padding:9px 12px;text-align:left;white-space:nowrap}
+thead th{background:#f8fafc;color:var(--muted);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.02em;border-bottom:1px solid var(--line);position:sticky;top:0}
+tbody tr{border-bottom:1px solid var(--line)}
+tbody tr:last-child{border-bottom:none}
+tbody tr:active{background:#f8fafc}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td .row-flex{display:flex;align-items:center;gap:8px}
+
+/* ============ LOGIN ============ */
+.login-wrap{min-height:100vh;display:flex;flex-direction:column;background:linear-gradient(160deg,#0f766e,#0b5d56 60%,#134e4a)}
+.login-card{
+  margin:auto;width:100%;max-width:420px;padding:28px 22px;
+}
+.login-logo{
+  width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.15);
+  display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 14px;
+  backdrop-filter:blur(6px);
+}
+.login-title{text-align:center;color:#fff;font-size:22px;font-weight:800;margin-bottom:4px}
+.login-sub{text-align:center;color:rgba(255,255,255,.8);font-size:13px;margin-bottom:22px}
+.login-form{background:#fff;border-radius:18px;padding:22px 18px;box-shadow:var(--shadow-lg)}
+.role-tabs{display:flex;gap:6px;background:#f1f5f9;border-radius:10px;padding:4px;margin-bottom:16px}
+.role-tabs .rt{flex:1;text-align:center;padding:8px;border-radius:8px;font-weight:700;font-size:13px;color:var(--muted)}
+.role-tabs .rt.active{background:#fff;color:var(--primary-dark);box-shadow:var(--shadow)}
+.demo-creds{margin-top:14px;padding:10px;background:#f8fafc;border-radius:8px;font-size:11.5px;color:var(--muted);line-height:1.7}
+.demo-creds b{color:var(--ink-2)}
+.demo-creds .copy{color:var(--primary);font-weight:700;cursor:pointer}
+
+/* ============ TREE ============ */
+.tree-scroll{overflow-x:auto;padding:10px 4px}
+.tree-node{
+  display:inline-flex;flex-direction:column;align-items:center;gap:6px;min-width:120px;
+}
+.tree-card{
+  background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center;
+  min-width:104px;box-shadow:var(--shadow);position:relative;
+}
+.tree-card.me{border-color:var(--primary);background:var(--primary-50)}
+.tree-card.empty{border-style:dashed;color:var(--muted);background:#fafafa}
+.tree-card .av{
+  width:32px;height:32px;border-radius:50%;background:var(--primary-light);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;margin:0 auto 4px;
+}
+.tree-card .name{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96px}
+.tree-card .id{font-size:10px;color:var(--muted)}
+.tree-card .side-tag{position:absolute;top:-7px;font-size:9px;font-weight:800;padding:1px 6px;border-radius:6px}
+.tree-card .side-tag.L{background:#dbeafe;color:#1d4ed8;left:-4px}
+.tree-card .side-tag.R{background:#fce7f3;color:#be185d;right:-4px}
+.tree-children{display:flex;gap:30px;justify-content:center;position:relative;padding-top:18px}
+.tree-children::before{content:"";position:absolute;top:0;left:50%;width:1px;height:18px;background:var(--line)}
+.tree-branch{display:flex;flex-direction:column;align-items:center;position:relative}
+.tree-branch::before{content:"";position:absolute;top:-18px;width:1px;height:18px;background:var(--line)}
+.tree-branch:first-child::after,.tree-branch:last-child::after{
+  content:"";position:absolute;top:-18px;height:1px;background:var(--line);
+}
+.tree-branch:first-child::after{left:50%;right:0}
+.tree-branch:last-child::after{left:0;right:50%}
+.tree-branch:only-child::after{display:none}
+
+/* sponsor line list */
+.level-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line)}
+.level-row:last-child{border-bottom:none}
+.level-row .lv{width:26px;height:26px;border-radius:8px;background:var(--primary-50);color:var(--primary-dark);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0}
+.level-row .lv-meta{flex:1;min-width:0}
+.level-row .lv-meta .n{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.level-row .lv-meta .s{font-size:11px;color:var(--muted)}
+.level-row .lv-pct{font-size:12px;font-weight:800;color:var(--gold-dark)}
+
+/* ============ WALLET / LEDGER ============ */
+.wallet-hero{
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;border-radius:16px;
+  padding:18px;box-shadow:var(--shadow-md);position:relative;overflow:hidden;
+}
+.wallet-hero::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08)}
+.wallet-hero .lbl{font-size:12px;color:rgba(255,255,255,.85);font-weight:600}
+.wallet-hero .bal{font-size:30px;font-weight:800;margin:4px 0;letter-spacing:-.02em}
+.wallet-hero .row{display:flex;gap:14px;margin-top:10px;font-size:12px}
+.wallet-hero .row .item{flex:1}
+.wallet-hero .row .item .v{font-weight:800;font-size:14px}
+
+.ledger-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ledger-row:last-child{border-bottom:none}
+.ledger-row .ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.ledger-row .ico.in{background:#dcfce7;color:#15803d}
+.ledger-row .ico.out{background:#fee2e2;color:#b91c1c}
+.ledger-row .meta{flex:1;min-width:0}
+.ledger-row .meta .t{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ledger-row .meta .d{font-size:11px;color:var(--muted)}
+.ledger-row .amt{font-weight:800;font-size:14px;text-align:right}
+.ledger-row .amt.in{color:#15803d}
+.ledger-row .amt.out{color:#b91c1c}
+
+/* ============ INCOME TABS ============ */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin:-4px -4px 8px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:7px 14px;border-radius:999px;font-size:12.5px;font-weight:700;background:#f1f5f9;color:var(--muted);white-space:nowrap}
+.tab.active{background:var(--primary);color:#fff}
+
+/* ============ MISC ============ */
+.row-flex{display:flex;align-items:center;gap:8px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.center{text-align:center}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.tiny{font-size:11px}
+.bold{font-weight:700}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}
+.mb8{margin-bottom:8px}
+.empty-state{padding:30px 16px;text-align:center;color:var(--muted)}
+.empty-state svg{width:42px;height:42px;margin-bottom:8px;opacity:.4}
+.kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.kv:last-child{border-bottom:none}
+.kv .k{color:var(--muted)}
+.kv .v{font-weight:700}
+.progress{height:7px;background:#e9eef5;border-radius:99px;overflow:hidden;margin-top:4px}
+.progress .bar{height:100%;background:linear-gradient(90deg,var(--primary-light),var(--primary));border-radius:99px}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--primary-light);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.avatar.sm{width:28px;height:28px;font-size:12px}
+.divider{height:1px;background:var(--line);margin:12px 0}
+hr{border:none;height:1px;background:var(--line);margin:12px 0}
+
+/* toast */
+.toast-wrap{position:fixed;bottom:calc(var(--nav-h) + 16px);left:50%;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:100%;max-width:420px;padding:0 16px}
+.toast{background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:var(--shadow-lg);animation:tin .25s;max-width:100%}
+.toast.success{background:var(--green)}
+.toast.error{background:var(--red)}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:70;display:none;align-items:flex-end;justify-content:center}
+.modal-bg.open{display:flex}
+@media(min-width:600px){.modal-bg{align-items:center}}
+.modal{background:#fff;width:100%;max-width:480px;border-radius:18px 18px 0 0;max-height:90vh;overflow:auto;animation:mup .25s}
+@media(min-width:600px){.modal{border-radius:18px}}
+@keyframes mup{from{transform:translateY(40px);opacity:.5}to{transform:none;opacity:1}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}
+.modal-head h3{font-size:15px;font-weight:800}
+.modal-body{padding:16px}
+.modal-foot{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;position:sticky;bottom:0;background:#fff}
+
+/* simple bar chart */
+.bars{display:flex;align-items:flex-end;gap:6px;height:120px;padding:8px 2px}
+.bars .barc{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.bars .barc .bl{width:100%;max-width:34px;background:linear-gradient(180deg,var(--primary-light),var(--primary));border-radius:6px 6px 0 0;min-height:3px;transition:height .3s}
+.bars .barc .bx{font-size:10px;color:var(--muted);font-weight:700}
+
+/* referral box */
+.referral-box{display:flex;gap:8px;align-items:center;background:var(--primary-50);border:1.5px dashed var(--primary-light);border-radius:10px;padding:10px 12px}
+.referral-box .link{flex:1;font-size:12px;font-weight:700;color:var(--primary-dark);word-break:break-all}
+
+/* rank chip */
+.rank-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:#fff;font-weight:800;font-size:12px}
+
+/* donut */
+.donut-wrap{display:flex;align-items:center;gap:16px}
+.donut{width:110px;height:110px;flex-shrink:0}
+.donut-leg{flex:1;display:flex;flex-direction:column;gap:6px}
+.donut-leg .li{display:flex;align-items:center;gap:8px;font-size:12px}
+.donut-leg .li .dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+
+/* desktop top spacing */
+@media(min-width:900px){
+  body{background:var(--bg)}
+  .content{max-width:calc(var(--maxw) - 230px)}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<div class="toast-wrap" id="toastWrap"></div>
+<div class="modal-bg" id="modalBg"></div>
+
+<script>
+/* ===================================================================
+   MATRIK MLM — Single-file SPA
+   Binary + 20-level repurchase plan, ₹1,000 joining, mobile-first.
+   All data in localStorage. Income engine implements the PRD rules.
+   =================================================================== */
+
+/* ---------- tiny helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
+const fmtINR=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+const fmtNum=n=>Number(n||0).toLocaleString('en-IN');
+const today=()=>new Date().toISOString().slice(0,10);
+const nowISO=()=>new Date().toISOString();
+const uid=(p='M')=>p+Math.random().toString(36).slice(2,8).toUpperCase();
+const initials=name=>name.split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+const pct=(n,t)=>t?Math.round(n/t*100):0;
+
+function toast(msg,type=''){
+  const t=el('div','toast '+type,msg);
+  $('#toastWrap').appendChild(t);
+  setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.remove(),250)},2200);
+}
+
+/* ---------- icons (inline SVG, no deps) ---------- */
+const I={
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>',
+  tree:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/><path d="M12 7v4M12 11H6v5M12 11h6v5"/></svg>',
+  wallet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h15a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V6z"/><path d="M3 6V5a2 2 0 012-2h11M18 12h2"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l3-4 3 3 4-6"/></svg>',
+  cash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 9v6M18 9v6"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 8a3 3 0 010 6M21 20c0-2.5-2-4-4-4"/></svg>',
+  settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.3l2-1.6-2-3.4-2.4 1a7 7 0 00-2.2-1.3L16 2h-4l-.3 2.4a7 7 0 00-2.2 1.3l-2.4-1-2 3.4 2 1.6A7 7 0 005 12c0 .5 0 .9.1 1.3l-2 1.6 2 3.4 2.4-1c.7.5 1.4 1 2.2 1.3L12 22h4l.3-2.4c.8-.3 1.5-.7 2.2-1.3l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.3z"/></svg>',
+  doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h8"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5z"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 16V11a6 6 0 10-12 0v5l-2 2h16zM10 21h4"/></svg>',
+  logout:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
+  menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5 9-11"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  arrowR:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  arrowD:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+  gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="13" rx="1"/><path d="M3 12h18M12 8v13M12 8C9 8 7 6 9 4s3 4 3 4zM12 8c3 0 5-2 3-4s-3 4-3 4z"/></svg>',
+  bank:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-6 9 6M4 10v8M20 10v8M8 10v8M16 10v8M3 21h18"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.5 7 .6-5.3 4.7 1.6 6.9L12 17l-6.3 3.7 1.6-6.9L2 9.1l7-.6z"/></svg>',
+};
+
+/* ===================================================================
+   STATE & STORAGE  (append-only wallet ledger, integer paise)
+   =================================================================== */
+const KEY='matrik_mlm_state_v1';
+const DEFAULT_PLAN={
+  joiningFee:100000,          // paise (₹1,000)
+  bvPerJoining:100000,        // ₹1,000 B.V. per joining (assumption 2)
+  directSponsorPct:20,        // 20% of joining fee
+  binaryPct:10,               // 10% of matched joining value
+  binaryDailyCapPaise:1000000,// ₹10,000/day
+  binaryCapExcess:'lapse',    // assumption 4
+  carryForwardExpiry:false,   // assumption 5
+  rewardUnit:'members',       // assumption 6
+  levelPct:[20,10,10,8,7,6,5,4,2,1,1,1,1,1,1,1,1,1,1,1], // 20 levels
+  rewards:[
+    {left:1000,right:1000,amount:1000000},
+    {left:2000,right:2000,amount:2000000},
+    {left:5000,right:5000,amount:3000000},
+  ],
+  levelLine:'sponsor',        // assumption 8
+  payoutMinPaise:50000,       // ₹500 minimum (assumption 10)
+  payoutDay:'weekly',
+  adminChargePct:5,
+  tdsPct:5,
+  brand:'Matrik',
+  currency:'INR',
+};
+const PAISE=n=>Math.round(n);
+const rupee=paise=>(paise/100);
+
+let DB={};
+function loadDB(){
+  try{DB=JSON.parse(localStorage.getItem(KEY))||null}catch(e){DB=null}
+  if(!DB||!DB.members){DB=seedDB();saveDB()}
+  // migrate: ensure plan has all keys
+  DB.plan=Object.assign({},DEFAULT_PLAN,DB.plan||{});
+  DB.plan.levelPct=DB.plan.levelPct||DEFAULT_PLAN.levelPct.slice();
+  DB.plan.rewards=DB.plan.rewards||DEFAULT_PLAN.rewards.slice();
+  return DB;
+}
+function saveDB(){localStorage.setItem(KEY,JSON.stringify(DB))}
+
+function resetDB(){DB=seedDB();saveDB()}
+
+/* ---------- schema helpers ---------- */
+function ledgerEntry(memberId,type,amountPaise,ref,note){
+  return {id:uid('L'),memberId,type,amount:amountPaise,ref,note,date:today(),ts:Date.now()};
+}
+function memberShape(o){return Object.assign({
+  id:o.id,name:o.name,mobile:o.mobile||'',email:o.email||'',
+  sponsorId:o.sponsorId||null,
+  placement:o.placement||'L',     // L or R under sponsor in binary tree
+  parentId:o.parentId||null,      // binary parent
+  leftChild:o.leftChild||null,rightChild:o.rightChild||null,
+  joinedAt:o.joinedAt||today(),
+  rank:o.rank||'Starter',
+  blocked:o.blocked||false,
+  kyc:{status:o.kycStatus||'pending',pan:o.pan||'',bank:o.bank||'',ifsc:o.ifsc||'',acct:o.acct||'',idType:o.idType||'',idNumber:o.idNumber||''},
+  walletBalance:o.walletBalance||0,
+  carryLeft:o.carryLeft||0,carryRight:o.carryRight||0,
+  legCountLeft:o.legCountLeft||0,legCountRight:o.legCountRight||0,
+  binaryPaidToday:o.binaryPaidToday||0,binaryPaidDate:o.binaryPaidDate||'',
+  rewardsClaimed:o.rewardsClaimed||[],
+  totals:o.totals||{direct:0,binary:0,level:0,reward:0},
+  password:o.password||'1234',
+  role:o.role||'member',
+},o)}
+
+/* ===================================================================
+   INCOME ENGINE
+   =================================================================== */
+const Engine={
+  /* 1. Direct sponsor — 20% of joining fee, credited to sponsor on join */
+  directSponsor(sponsor,plan){
+    const amt=PAISE(plan.joiningFee*plan.directSponsorPct/100);
+    return amt;
+  },
+  /* 2. Binary matching — 10% of matched joining value, daily cap, carry-forward, excess lapses */
+  binaryMatch(member,plan,dayJoinValueLeft,dayJoinValueRight){
+    const left=member.carryLeft+dayJoinValueLeft;
+    const right=member.carryRight+dayJoinValueRight;
+    const matched=Math.min(left,right);
+    const newCarryLeft=left-matched;
+    const newCarryRight=right-matched;
+    let commission=PAISE(matched*plan.binaryPct/100);
+    const cap=plan.binaryDailyCapPaise;
+    const todayPaid=(member.binaryPaidDate===today())?member.binaryPaidToday:0;
+    const room=cap-todayPaid;
+    let paid=Math.min(commission,Math.max(0,room));
+    let lapsed=0;
+    if(commission>room && plan.binaryCapExcess==='lapse'){lapsed=commission-paid;commission=paid}
+    return {matched,commission:paid,newCarryLeft,newCarryRight,lapsed,capHit:commission>=room};
+  },
+  /* 3. Level repurchase — % of B.V. by level (sponsor line, 1-20) */
+  levelIncome(bvPaise,level,plan){
+    if(level<1||level>20)return 0;
+    return PAISE(bvPaise*plan.levelPct[level-1]/100);
+  },
+  /* 4. Reward on joining — left/right member-count milestones, paid once */
+  checkReward(member,plan){
+    const out=[];
+    plan.rewards.forEach((r,i)=>{
+      if(member.rewardsClaimed.includes(i))return;
+      if(member.legCountLeft>=r.left && member.legCountRight>=r.right){
+        out.push({index:i,...r});
+      }
+    });
+    return out;
+  },
+};
+
+/* ---------- sponsor-line depth (for level income attribution) ---------- */
+function sponsorLine(memberId){
+  // returns array of ancestor ids from direct sponsor (level 1) upward
+  const out=[];let cur=DB.members[memberId];
+  if(!cur)return out;
+  let s=cur.sponsorId;
+  while(s && DB.members[s]){
+    out.push(s);
+    s=DB.members[s].sponsorId;
+    if(out.length>30)break;
+  }
+  return out;
+}
+
+/* ---------- find placement slot under a sponsor (binary) ---------- */
+function findSlot(sponsorId,preferredSide){
+  const sp=DB.members[sponsorId];if(!sp)return null;
+  // BFS to find first empty slot on preferred side, else any
+  const queue=[{id:sponsorId,m:sp}];
+  let prefFirst=null,anyFirst=null;
+  while(queue.length){
+    const{m}=queue.shift();
+    const side=preferredSide;
+    const child=side==='L'?m.leftChild:m.rightChild;
+    if(!child){
+      return {parentId:m.id,placement:side};
+    }
+    if(m.leftChild&&DB.members[m.leftChild])queue.push({id:m.leftChild,m:DB.members[m.leftChild]});
+    if(m.rightChild&&DB.members[m.rightChild])queue.push({id:m.rightChild,m:DB.members[m.rightChild]});
+  }
+  return null;
+}
+
+/* ---------- credit wallet (append-only ledger) ---------- */
+function credit(memberId,type,amountPaise,ref,note){
+  if(amountPaise<=0)return;
+  const m=DB.members[memberId];if(!m)return;
+  m.walletBalance+=amountPaise;
+  m.totals=m.totals||{direct:0,binary:0,level:0,reward:0};
+  if(m.totals[type]!=null)m.totals[type]+=amountPaise;
+  DB.ledger.push(ledgerEntry(memberId,type,amountPaise,ref,note));
+}
+function debit(memberId,amountPaise,ref,note){
+  const m=DB.members[memberId];if(!m)return false;
+  if(m.walletBalance<amountPaise)return false;
+  m.walletBalance-=amountPaise;
+  DB.ledger.push(ledgerEntry(memberId,'withdraw',-amountPaise,ref,note));
+  return true;
+}
+
+/* ---------- update leg counts up the binary tree ---------- */
+function bumpLegCounts(parentId,placement){
+  let cur=parentId;let side=placement;
+  while(cur && DB.members[cur]){
+    if(side==='L')DB.members[cur].legCountLeft++;else DB.members[cur].legCountRight++;
+    // next: which side is cur of its own parent?
+    const p=DB.members[cur].parentId;
+    if(!p||!DB.members[p])break;
+    side=DB.members[p].leftChild===cur?'L':'R';
+    cur=p;
+  }
+}
+
+/* ---------- record a joining (the full income cascade) ---------- */
+function registerMember({name,mobile,email,sponsorId,placement,password}){
+  if(DB.members[sponsorId] && DB.members[sponsorId].blocked)throw new Error('Sponsor is blocked');
+  const slot=findSlot(sponsorId,placement);
+  if(!slot)throw new Error('No placement slot available under this sponsor');
+  const id=uid('M');
+  const m=memberShape({id,name,mobile,email,sponsorId,parentId:slot.parentId,placement:slot.placement,password:password||'1234'});
+  DB.members[id]=m;
+  // attach to parent binary tree
+  const p=DB.members[slot.parentId];
+  if(slot.placement==='L')p.leftChild=id;else p.rightChild=id;
+  // bump leg counts up the binary tree
+  bumpLegCounts(slot.parentId,slot.placement);
+  // record join event (for binary matching daily)
+  DB.joinEvents=DB.joinEvents||[];
+  DB.joinEvents.push({memberId:id,sponsorId,parentId:slot.parentId,placement:slot.placement,value:DB.plan.joiningFee,bv:DB.plan.bvPerJoining,date:today(),ts:Date.now()});
+  // 1. direct sponsor income
+  if(DB.members[sponsorId]){
+    const d=Engine.directSponsor(DB.members[sponsorId],DB.plan);
+    credit(sponsorId,'direct',d,id,`Direct sponsor income from ${name} (${id})`);
+  }
+  // 2. level repurchase income up sponsor line (joining counts as B.V.₹1,000 per assumption 2)
+  const line=sponsorLine(id);
+  line.forEach((ancId,i)=>{
+    const lvl=i+1;
+    const li=Engine.levelIncome(DB.plan.bvPerJoining,lvl,DB.plan);
+    if(li>0)credit(ancId,'level',li,id,`Level ${lvl} repurchase income from ${name} (${id})`);
+  });
+  // 3. rewards check up the binary tree
+  checkRewardsUpTree(slot.parentId);
+  audit('register',{member:id,sponsor:sponsorId,placement:slot.placement});
+  saveDB();
+  return m;
+}
+
+/* check rewards for a member and all binary ancestors */
+function checkRewardsUpTree(startId){
+  let cur=startId;
+  while(cur && DB.members[cur]){
+    const m=DB.members[cur];
+    const rs=Engine.checkReward(m,DB.plan);
+    rs.forEach(r=>{
+      m.rewardsClaimed.push(r.index);
+      credit(cur,'reward',r.amount,null,`Reward milestone ${r.left}/${r.right} members`);
+    });
+    const p=DB.members[cur].parentId;
+    cur=p;
+  }
+}
+
+/* ---------- daily binary closing ---------- */
+function runBinaryClosing(forDate){
+  forDate=forDate||today();
+  DB.joinEvents=DB.joinEvents||[];
+  // aggregate per member the join value added on each leg today
+  const byMember={};
+  DB.joinEvents.filter(j=>j.date===forDate && !j.closed).forEach(j=>{
+    // climb binary tree from parent, attributing to each ancestor on the correct leg
+    let cur=j.parentId;let side=j.placement;
+    while(cur && DB.members[cur]){
+      byMember[cur]=byMember[cur]||{L:0,R:0};
+      byMember[cur][side]+=j.value;
+      const p=DB.members[cur].parentId;
+      if(!p||!DB.members[p])break;
+      side=DB.members[p].leftChild===cur?'L':'R';
+      cur=p;
+    }
+    j.closed=true;
+  });
+  const paid=[];
+  Object.keys(byMember).forEach(mid=>{
+    const m=DB.members[mid];
+    const{L,R}=byMember[mid];
+    const res=Engine.binaryMatch(m,DB.plan,L,R);
+    m.carryLeft=res.newCarryLeft;
+    m.carryRight=res.newCarryRight;
+    if((m.binaryPaidDate!==forDate)){m.binaryPaidDate=forDate;m.binaryPaidToday=0}
+    if(res.commission>0){
+      credit(mid,'binary',res.commission,'BIN-'+forDate,`Binary match ${fmtINR(rupee(res.matched))} (10%)`);
+      m.binaryPaidToday+=res.commission;
+    }
+    paid.push({member:mid,matched:res.matched,paid:res.commission,lapsed:res.lapsed,carryL:res.newCarryLeft,carryR:res.newCarryRight});
+  });
+  saveDB();
+  audit('binary_close',{date:forDate,count:paid.length});
+  return paid;
+}
+
+/* ---------- audit log ---------- */
+function audit(action,detail){
+  DB.audit=DB.audit||[];
+  DB.audit.push({id:uid('A'),action,detail:detail||{},actor:DB.session&&DB.session.userId||'system',ts:nowISO()});
+  if(DB.audit.length>500)DB.audit=DB.audit.slice(-500);
+}
+
+/* ---------- payout request ---------- */
+function requestPayout(memberId,amountPaise){
+  const m=DB.members[memberId];if(!m)throw new Error('Member not found');
+  if(m.kyc.status!=='approved')throw new Error('KYC must be approved before payout');
+  if(amountPaise<DB.plan.payoutMinPaise)throw new Error('Minimum withdrawal is '+fmtINR(rupee(DB.plan.payoutMinPaise)));
+  if(amountPaise>m.walletBalance)throw new Error('Amount exceeds wallet balance');
+  const req={id:uid('P'),memberId,amount:amountPaise,status:'pending',requestedAt:nowISO(),processedAt:null,
+    deductions:{admin:PAISE(amountPaise*DB.plan.adminChargePct/100),tds:PAISE(amountPaise*DB.plan.tdsPct/100)},
+    payable:0};
+  req.payable=amountPaise-req.deductions.admin-req.deductions.tds;
+  DB.payouts=DB.payouts||[];DB.payouts.push(req);
+  // lock the amount by debiting to a 'hold' (we just reduce balance; on reject we refund)
+  debit(memberId,amountPaise,req.id,'Payout request '+req.id);
+  audit('payout_request',{member:memberId,amount:amountPaise,req:req.id});
+  saveDB();
+  return req;
+}
+function processPayout(reqId,status){
+  const r=(DB.payouts||[]).find(p=>p.id===reqId);if(!r)throw new Error('Not found');
+  if(r.status!=='pending')throw new Error('Already processed');
+  r.status=status;r.processedAt=nowISO();
+  if(status==='rejected'){
+    // refund
+    credit(r.memberId,'refund',r.amount,r.id,'Refund of rejected payout '+r.id);
+  }
+  audit('payout_'+status,{req:reqId,member:r.memberId});
+  saveDB();
+}
+
+/* ===================================================================
+   SEED DATA — a realistic demo network
+   =================================================================== */
+function seedDB(){
+  const plan=JSON.parse(JSON.stringify(DEFAULT_PLAN));
+  const members={};
+  const ledger=[];const joinEvents=[];const payouts=[];const audit=[];
+  const todayStr=today();
+
+  // Admin
+  const admin=memberShape({id:'ADMIN',name:'Admin',mobile:'9000000000',email:'admin@matrik.in',role:'admin',password:'admin',rank:'Admin'});
+  members[admin.id]=admin;
+
+  // Root member (company top)
+  const root=memberShape({id:'M100001',name:'Ravi Kumar',mobile:'9876543210',email:'ravi@example.com',sponsorId:null,parentId:null,placement:'L',password:'1234',rank:'Diamond',kyc:{status:'approved',pan:'ABCDE1234F',bank:'HDFC Bank',ifsc:'HDFC0001234',acct:'1234567890',idType:'Aadhaar',idNumber:'XXXX-XXXX-1234'}});
+  members[root.id]=root;
+
+  // helper to add a member directly (bypass registerMember for clean seed)
+  function add(id,name,sponsorId,parentId,placement,extra){
+    const m=memberShape(Object.assign({id,name,sponsorId,parentId,placement,password:'1234'},extra||{}));
+    members[id]=m;
+    if(parentId){
+      const p=members[parentId];
+      if(placement==='L')p.leftChild=id;else p.rightChild=id;
+    }
+    return m;
+  }
+
+  // Build a small binary tree under root
+  // Level 1 (root's direct children)
+  add('M100002','Priya Sharma','M100001','M100001','L',{rank:'Gold',kyc:{status:'approved',pan:'BCDEF2345G',bank:'ICICI',ifsc:'ICIC0009876',acct:'9876543210',idType:'Aadhaar',idNumber:'XXXX-XXXX-2345'}});
+  add('M100003','Amit Verma','M100001','M100001','R',{rank:'Gold',kyc:{status:'approved',pan:'CDEFG3456H',bank:'SBI',ifsc:'SBIN0001122',acct:'1122334455',idType:'PAN',idNumber:'CDEFG3456H'}});
+  // Level 2 under M100002
+  add('M100004','Sneha Patel','M100002','M100002','L',{rank:'Silver'});
+  add('M100005','Rahul Nair','M100002','M100002','R',{rank:'Silver'});
+  // Level 2 under M100003
+  add('M100006','Kavita Rao','M100003','M100003','L',{rank:'Silver'});
+  add('M100007','Vikram Singh','M100003','M100003','R',{rank:'Silver'});
+  // Level 3
+  add('M100008','Deepak Yadav','M100004','M100004','L');
+  add('M100009','Anjali Mehta','M100004','M100004','R');
+  add('M100010','Suresh Reddy','M100005','M100005','L');
+  add('M100011','Meera Joshi','M100006','M100006','L');
+  add('M100012','Arjun Das','M100006','M100006','R');
+  add('M100013','Pooja Gupta','M100007','M100007','L');
+  // a few KYC variations
+  members['M100008'].kyc={status:'pending',pan:'',bank:'',ifsc:'',acct:'',idType:'',idNumber:''};
+  members['M100009'].kyc={status:'rejected',pan:'',bank:'',ifsc:'',acct:'',idType:'Aadhaar',idNumber:'XXXX-XXXX-9999'};
+  members['M100013'].blocked=true;
+
+  // Recompute leg counts by walking children
+  function recomputeLegs(m){
+    if(m.leftChild&&members[m.leftChild])m.legCountLeft=1+recomputeLegs(members[m.leftChild]).l+recomputeLegs(members[m.leftChild]).r;
+    else m.legCountLeft=0;
+    if(m.rightChild&&members[m.rightChild])m.legCountRight=1+recomputeLegs(members[m.rightChild]).l+recomputeLegs(members[m.rightChild]).r;
+    else m.legCountRight=0;
+    return {l:m.legCountLeft,r:m.legCountRight};
+  }
+  recomputeLegs(root);
+
+  // Seed join events (so binary closing has something to pay today)
+  joinEvents.push({memberId:'M100008',sponsorId:'M100004',parentId:'M100004',placement:'L',value:100000,bv:100000,date:todayStr,ts:Date.now()});
+  joinEvents.push({memberId:'M100009',sponsorId:'M100004',placement:'R',parentId:'M100004',value:100000,bv:100000,date:todayStr,ts:Date.now()+1});
+  // mark not closed yet
+  joinEvents.forEach(j=>j.closed=false);
+
+  // Carry-forward balances (simulated from previous days)
+  members['M100001'].carryLeft=200000;  // ₹2,000 carry on left
+  members['M100001'].carryRight=100000; // ₹1,000 carry on right
+  members['M100002'].carryLeft=50000;
+
+  // Seed some wallet credits so dashboards look alive
+  // Root: direct + level + binary + reward history
+  function led(memberId,type,amountPaise,ref,note,dateStr){
+    ledger.push({id:uid('L'),memberId,type,amount:amountPaise,ref,note,date:dateStr||todayStr,ts:Date.now()});
+    members[memberId].walletBalance+=amountPaise;
+    members[memberId].totals=members[memberId].totals||{direct:0,binary:0,level:0,reward:0};
+    members[memberId].totals[type]+=amountPaise;
+  }
+  const d1='2026-11-20',d2='2026-11-22',d3='2026-11-25';
+  led('M100001','direct',20000,'M100002','Direct sponsor from Priya Sharma',d1);
+  led('M100001','direct',20000,'M100003','Direct sponsor from Amit Verma',d1);
+  led('M100001','level',20000,'M100004','Level 1 income from Sneha Patel',d2);
+  led('M100001','level',10000,'M100005','Level 2 income from Rahul Nair',d2);
+  led('M100001','level',10000,'M100006','Level 3 income from Kavita Rao',d2);
+  led('M100001','binary',30000,'BIN-2026-11-22','Binary match ₹300 (10%)',d2);
+  led('M100001','reward',1000000,null,'Reward milestone 1000/1000 members',d3);
+  led('M100002','direct',20000,'M100004','Direct sponsor from Sneha Patel',d2);
+  led('M100002','direct',20000,'M100005','Direct sponsor from Rahul Nair',d2);
+  led('M100002','level',10000,'M100008','Level 2 income from Deepak Yadav',d3);
+  led('M100002','binary',15000,'BIN-2026-11-25','Binary match ₹150',d3);
+  led('M100003','direct',20000,'M100006','Direct sponsor from Kavita Rao',d2);
+  led('M100003','direct',20000,'M100007','Direct sponsor from Vikram Singh',d2);
+  led('M100003','level',10000,'M100011','Level 3 income from Meera Joshi',d3);
+
+  // Seed a payout request (pending) from root
+  payouts.push({id:'P0001',memberId:'M100001',amount:500000,status:'pending',requestedAt:'2026-11-26T10:00:00Z',processedAt:null,
+    deductions:{admin:25000,tds:25000},payable:450000});
+  // adjust balance (the request locked ₹5,000)
+  members['M100001'].walletBalance-=500000;
+  payouts.push({id:'P0002',memberId:'M100002',amount:200000,status:'paid',requestedAt:'2026-11-21T10:00:00Z',processedAt:'2026-11-23T09:00:00Z',
+    deductions:{admin:10000,tds:10000},payable:180000});
+  members['M100002'].walletBalance-=200000;
+  payouts.push({id:'P0003',memberId:'M100003',amount:150000,status:'rejected',requestedAt:'2026-11-19T10:00:00Z',processedAt:'2026-11-20T09:00:00Z',
+    deductions:{admin:7500,tds:7500},payable:135000});
+  // refund the rejected one
+  led('M100003','refund',150000,'P0003','Refund of rejected payout P0003','2026-11-20');
+
+  // Seed audit log
+  audit.push({id:'A001',action:'plan_change',detail:{field:'binaryDailyCap',from:500000,to:1000000},actor:'ADMIN',ts:'2026-11-19T09:00:00Z'});
+  audit.push({id:'A002',action:'payout_paid',detail:{req:'P0002',member:'M100002'},actor:'ADMIN',ts:'2026-11-23T09:00:00Z'});
+  audit.push({id:'A003',action:'member_block',detail:{member:'M100013'},actor:'ADMIN',ts:'2026-11-24T11:00:00Z'});
+  audit.push({id:'A004',action:'kyc_approve',detail:{member:'M100001'},actor:'ADMIN',ts:'2026-11-18T12:00:00Z'});
+
+  return {plan,members,ledger,joinEvents,payouts,audit,session:null};
+}
+
+/* ===================================================================
+   AUTH & ROUTER
+   =================================================================== */
+function login(username,password,role){
+  // For demo: member login = member ID; admin login = 'admin'
+  username=(username||'').trim().toUpperCase();
+  if(role==='admin'){
+    if(username==='ADMIN' && password==='admin'){DB.session={userId:'ADMIN',role:'admin'};saveDB();return true}
+    return false;
+  }
+  const m=DB.members[username];
+  if(m && m.role==='member' && m.password===password && !m.blocked){
+    DB.session={userId:m.id,role:'member'};saveDB();return true;
+  }
+  return false;
+}
+function logout(){DB.session=null;saveDB();location.hash='#login';render()}
+
+const ROUTES={
+  'login':viewLogin,
+  // member
+  'm/register':viewRegister,
+  'm/dashboard':viewMemberDashboard,
+  'm/genealogy':viewGenealogy,
+  'm/income':viewIncome,
+  'm/wallet':viewWallet,
+  'm/profile':viewProfile,
+  // admin
+  'a/dashboard':viewAdminDashboard,
+  'a/members':viewAdminMembers,
+  'a/plan':viewPlanSettings,
+  'a/payouts':viewPayoutMgmt,
+  'a/reports':viewReports,
+  'a/audit':viewAuditLog,
+};
+function currentRoute(){
+  const h=location.hash.replace(/^#/,'')||'login';
+  return ROUTES[h]?h:(DB.session?(DB.session.role==='admin'?'a/dashboard':'m/dashboard'):'login');
+}
+function go(r){location.hash=r}
+function render(){
+  loadDB();
+  const app=$('#app');app.innerHTML='';
+  const route=currentRoute();
+  if(route==='login' || !DB.session){viewLogin();return}
+  if(DB.session.role==='admin' && route.startsWith('m/')){location.hash='a/dashboard';return}
+  if(DB.session.role==='member' && route.startsWith('a/')){location.hash='m/dashboard';return}
+  // shell
+  const isAdmin=DB.session.role==='admin';
+  const shell=el('div','screen active');
+  shell.appendChild(topbar(isAdmin));
+  const outer=el('div','shell'+(isAdmin?' admin':''));
+  if(isAdmin){
+    const sb=el('aside','sidebar');sb.id='sidebar';outer.appendChild(sb);
+    // mobile drawer trigger inside topbar already
+  }
+  const content=el('main','content');content.id='content';
+  outer.appendChild(content);
+  shell.appendChild(outer);
+  if(!isAdmin)shell.appendChild(bottomNav());
+  app.appendChild(shell);
+  // render sidebar / drawer
+  if(isAdmin){renderAdminSidebar()}
+  // render route content
+  ROUTES[route](content);
+  // sync nav active
+  $$('.bottomnav .nav-item').forEach(n=>n.classList.toggle('active',n.dataset.r===route));
+  $$('.sidebar .nav-link, .drawer .nav-link').forEach(n=>n.classList.toggle('active',n.dataset.r===route));
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',render);
+
+/* ===================================================================
+   SHARED CHROME
+   =================================================================== */
+function topbar(isAdmin){
+  const tb=el('header','topbar');
+  const m=DB.session?DB.members[DB.session.userId]:null;
+  if(isAdmin){
+    // mobile menu button
+    const menu=el('button','icon-btn',I.menu);menu.onclick=openDrawer;tb.appendChild(menu);
+    tb.appendChild(el('div','brand',`<span class="logo">M</span><span>Matrik Admin</span>`));
+    tb.appendChild(el('div','spacer'));
+    tb.appendChild(el('span','pill','Back Office'));
+    const lo=el('button','icon-btn',I.logout);lo.onclick=logout;tb.appendChild(lo);
+  }else{
+    tb.appendChild(el('div','brand',`<span class="logo">M</span><span>Matrik</span>`));
+    tb.appendChild(el('div','spacer'));
+    if(m){
+      tb.appendChild(el('span','pill',m.id));
+      const lo=el('button','icon-btn',I.logout);lo.onclick=logout;tb.appendChild(lo);
+    }
+  }
+  return tb;
+}
+function bottomNav(){
+  const n=el('nav','bottomnav');
+  const items=[
+    {r:'m/dashboard',l:'Home',i:'home'},
+    {r:'m/genealogy',l:'Tree',i:'tree'},
+    {r:'m/income',l:'Income',i:'chart'},
+    {r:'m/wallet',l:'Wallet',i:'wallet'},
+    {r:'m/profile',l:'Profile',i:'user'},
+  ];
+  items.forEach(it=>{
+    const b=el('button','nav-item',I[it.i]+'<span>'+it.l+'</span>');
+    b.dataset.r=it.r;b.onclick=()=>go(it.r);n.appendChild(b);
+  });
+  return n;
+}
+
+/* mobile drawer for admin */
+let drawerEl=null;
+function renderAdminSidebar(){
+  const links=[
+    {s:'Manage',items:[{r:'a/dashboard',l:'Dashboard',i:'home'},{r:'a/members',l:'Members',i:'users'},{r:'a/payouts',l:'Payouts',i:'cash'},{r:'a/reports',l:'Reports',i:'chart'}]},
+    {s:'Configure',items:[{r:'a/plan',l:'Plan Settings',i:'settings'},{r:'a/audit',l:'Audit Log',i:'shield'}]},
+  ];
+  const build=(host)=>{
+    host.innerHTML='';
+    links.forEach(sec=>{
+      host.appendChild(el('div','nav-section',sec.s));
+      sec.items.forEach(it=>{
+        const a=el('button','nav-link',I[it.i]+'<span>'+it.l+'</span>');
+        a.dataset.r=it.r;a.onclick=()=>{go(it.r);closeDrawer()};host.appendChild(a);
+      });
+    });
+  };
+  const sb=$('#sidebar');if(sb)build(sb);
+  // drawer
+  if(!drawerEl){
+    drawerEl=el('aside','drawer');
+    const head=el('div','drawer-head',`<span class="logo" style="width:28px;height:28px;border-radius:8px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800">M</span><span class="brand">Matrik Admin</span>`);
+    const close=el('button','icon-btn',I.x);close.style.color='var(--muted)';close.onclick=closeDrawer;head.appendChild(close);
+    drawerEl.appendChild(head);
+    const body=el('div');body.id='drawerBody';drawerEl.appendChild(body);
+    document.body.appendChild(drawerEl);
+    $('#drawerBackdrop').onclick=closeDrawer;
+  }
+  build($('#drawerBody'));
+}
+function openDrawer(){$('.drawer').classList.add('open');$('#drawerBackdrop').classList.add('open')}
+function closeDrawer(){$('.drawer').classList.remove('open');$('#drawerBackdrop').classList.remove('open')}
+
+/* ===================================================================
+   LOGIN VIEW
+   =================================================================== */
+function viewLogin(){
+  const app=$('#app');
+  app.innerHTML=`<div class="login-wrap">
+    <div class="login-logo">M</div>
+    <div class="login-title">Matrik MLM</div>
+    <div class="login-sub">Member portal & Admin back office</div>
+    <div class="login-form">
+      <div class="role-tabs">
+        <div class="rt active" data-role="member">Member</div>
+        <div class="rt" data-role="admin">Admin</div>
+      </div>
+      <div class="field"><label>Username / Member ID</label><input class="input" id="lu" placeholder="M100001" value="M100001"></div>
+      <div class="field"><label>Password</label><input class="input" id="lp" type="password" value="1234" placeholder="1234"></div>
+      <button class="btn block" id="loginBtn">Sign In</button>
+      <div class="demo-creds">
+        <div><b>Member demo:</b> ID <span class="copy" data-copy="M100001">M100001</span> / pass <span class="copy" data-copy="1234">1234</span></div>
+        <div><b>Admin demo:</b> user <span class="copy" data-copy="admin">admin</span> / pass <span class="copy" data-copy="admin">admin</span></div>
+        <div style="margin-top:6px"><b>New here?</b> <span class="copy" id="gotoReg">Register a new member →</span></div>
+      </div>
+    </div>
+  </div>`;
+  let role='member';
+  $$('.role-tabs .rt').forEach(t=>t.onclick=()=>{
+    $$('.role-tabs .rt').forEach(x=>x.classList.remove('active'));t.classList.add('active');
+    role=t.dataset.role;
+    if(role==='admin'){$('#lu').value='ADMIN';$('#lp').value='admin'}
+    else{$('#lu').value='M100001';$('#lp').value='1234'}
+  });
+  $('#loginBtn').onclick=()=>{
+    const u=$('#lu').value,p=$('#lp').value;
+    if(login(u,p,role)){
+      toast('Welcome back!','success');
+      location.hash=role==='admin'?'a/dashboard':'m/dashboard';render();
+    }else toast('Invalid credentials','error');
+  };
+  $$('.demo-creds .copy').forEach(c=>c.onclick=()=>{
+    if(c.id==='gotoReg'){location.hash='m/register';render();return}
+    const t=c.dataset.copy;navigator.clipboard&&navigator.clipboard.writeText(t);
+    toast('Copied: '+t);
+  });
+  $('#lp').addEventListener('keydown',e=>{if(e.key==='Enter')$('#loginBtn').click()});
+}
+
+/* ===================================================================
+   MEMBER — REGISTRATION
+   =================================================================== */
+function viewRegister(c){
+  c.innerHTML=`
+    <div class="card">
+      <h3>${I.user} New Member Registration</h3>
+      <p class="small muted" style="margin-bottom:12px">Joining fee <b>${fmtINR(1000)}</b> • Sponsor places you in the binary tree (left or right).</p>
+      <div class="field"><label>Full Name</label><input class="input" id="rName" placeholder="e.g. Priya Sharma"></div>
+      <div class="field-row">
+        <div class="field"><label>Mobile</label><input class="input" id="rMobile" placeholder="10-digit"></div>
+        <div class="field"><label>Email</label><input class="input" id="rEmail" placeholder="optional"></div>
+      </div>
+      <div class="field"><label>Sponsor ID</label><input class="input" id="rSponsor" value="M100001"><div class="hint" id="sponsorHint"></div></div>
+      <div class="field"><label>Placement (leg)</label>
+        <div class="toggle-group" id="placement">
+          <div class="opt active" data-v="L">Left</div>
+          <div class="opt" data-v="R">Right</div>
+        </div>
+        <div class="hint">Member picks at registration (assumption 11). Auto spillover fills the next free slot on that side.</div>
+      </div>
+      <div class="field"><label>Password (4-digit PIN)</label><input class="input" id="rPass" value="1234" maxlength="4"></div>
+      <div class="card tight" style="background:var(--gold-50);border:1px solid var(--gold)">
+        <div class="between"><span class="small bold">Joining fee</span><span class="bold">${fmtINR(1000)}</span></div>
+        <div class="between mt8"><span class="small muted">B.V. carried (assumption 2)</span><span class="small">₹1,000</span></div>
+        <div class="between mt8"><span class="small muted">Sponsor earns (direct 20%)</span><span class="small bold" style="color:var(--green)">₹200</span></div>
+      </div>
+      <button class="btn block mt12" id="regBtn">${I.cash} Pay ₹1,000 & Register</button>
+    </div>`;
+  let placement='L';
+  $$('#placement .opt').forEach(o=>o.onclick=()=>{$$('#placement .opt').forEach(x=>x.classList.remove('active'));o.classList.add('active');placement=o.dataset.v});
+  $('#rSponsor').oninput=()=>{
+    const sid=$('#rSponsor').value.trim().toUpperCase();
+    const m=DB.members[sid];
+    $('#sponsorHint').innerHTML=m?`<span style="color:var(--green)">${I.check} ${m.name} • Left: ${m.legCountLeft} • Right: ${m.legCountRight}</span>`:`<span style="color:var(--red)">Sponsor ID not found</span>`;
+  };
+  $('#rSponsor').oninput();
+  $('#regBtn').onclick=()=>{
+    const name=$('#rName').value.trim();
+    const sid=$('#rSponsor').value.trim().toUpperCase();
+    if(!name){toast('Enter your name','error');return}
+    if(!DB.members[sid]){toast('Sponsor ID not found','error');return}
+    try{
+      const m=registerMember({name,mobile:$('#rMobile').value,email:$('#rEmail').value,sponsorId:sid,placement,password:$('#rPass').value});
+      // run binary closing for today so the sponsor's match reflects
+      runBinaryClosing(today());
+      toast(`Registered! Your ID is ${m.id}`,'success');
+      // auto-login as the new member
+      DB.session={userId:m.id,role:'member'};saveDB();
+      location.hash='m/dashboard';render();
+    }catch(e){toast(e.message,'error')}
+  };
+}
+
+/* ===================================================================
+   MEMBER — DASHBOARD
+   =================================================================== */
+function viewMemberDashboard(c){
+  const m=DB.members[DB.session.userId];
+  const totals=m.totals||{direct:0,binary:0,level:0,reward:0};
+  const totalEarn=totals.direct+totals.binary+totals.level+totals.reward;
+  const refLink=location.origin+location.pathname+'#register?sponsor='+m.id;
+  const pendingPayout=(DB.payouts||[]).filter(p=>p.memberId===m.id&&p.status==='pending').length;
+
+  c.innerHTML=`
+    <div class="wallet-hero">
+      <div class="lbl">Wallet Balance</div>
+      <div class="bal mono">${fmtINR(rupee(m.walletBalance))}</div>
+      <div class="row">
+        <div class="item"><div>Total Earnings</div><div class="v mono">${fmtINR(rupee(totalEarn))}</div></div>
+        <div class="item"><div>Pending Payouts</div><div class="v mono">${pendingPayout}</div></div>
+      </div>
+    </div>
+
+    <div class="section-title">Team Overview</div>
+    <div class="grid grid-3">
+      <div class="stat"><div class="label">Left Leg</div><div class="value mono">${m.legCountLeft}</div><div class="sub">members</div></div>
+      <div class="stat"><div class="label">Right Leg</div><div class="value mono">${m.legCountRight}</div><div class="sub">members</div></div>
+      <div class="stat"><div class="label">Direct</div><div class="value mono">${countDirect(m.id)}</div><div class="sub">sponsored</div></div>
+    </div>
+
+    <div class="section-title">Carry-Forward & Cap</div>
+    <div class="card">
+      <div class="kv"><span class="k">Left carry-forward (B.V.)</span><span class="v mono">${fmtINR(rupee(m.carryLeft))}</span></div>
+      <div class="kv"><span class="k">Right carry-forward (B.V.)</span><span class="v mono">${fmtINR(rupee(m.carryRight))}</span></div>
+      <div class="kv"><span class="k">Binary paid today</span><span class="v mono">${fmtINR(rupee(m.binaryPaidDate===today()?m.binaryPaidToday:0))}</span></div>
+      <div class="kv"><span class="k">Daily cap (10%)</span><span class="v mono">${fmtINR(rupee(DB.plan.binaryDailyCapPaise))}</span></div>
+      <div style="margin-top:8px">
+        <div class="between small"><span class="muted">Cap used today</span><span class="bold">${pct(m.binaryPaidDate===today()?m.binaryPaidToday:0,DB.plan.binaryDailyCapPaise)}%</span></div>
+        <div class="progress"><div class="bar" style="width:${pct(m.binaryPaidDate===today()?m.binaryPaidToday:0,DB.plan.binaryDailyCapPaise)}%"></div></div>
+      </div>
+    </div>
+
+    <div class="section-title">Rank & Referral</div>
+    <div class="card">
+      <div class="between">
+        <div><div class="small muted">Current Rank</div><div class="rank-chip mt8">${I.star} ${m.rank}</div></div>
+        <button class="btn sm outline" id="viewTreeBtn">${I.tree} View Tree</button>
+      </div>
+      <hr>
+      <div class="small muted" style="margin-bottom:6px">Your referral link</div>
+      <div class="referral-box">
+        <span class="link" id="refLink">${refLink}</span>
+        <button class="btn sm" id="copyRef">${I.copy}</button>
+      </div>
+    </div>
+
+    <div class="section-title">Income Breakdown</div>
+    <div class="card">
+      <div class="donut-wrap">
+        ${donutSVG([
+          {label:'Direct',value:totals.direct,color:'#0f766e'},
+          {label:'Binary',value:totals.binary,color:'#14b8a6'},
+          {label:'Level',value:totals.level,color:'#f59e0b'},
+          {label:'Reward',value:totals.reward,color:'#7c3aed'},
+        ])}
+      </div>
+    </div>
+
+    <button class="btn secondary block mt12" id="quickPayout">${I.wallet} Request Payout</button>
+  `;
+
+  $('#viewTreeBtn').onclick=()=>go('m/genealogy');
+  $('#copyRef').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(refLink);toast('Referral link copied','success')};
+  $('#quickPayout').onclick=()=>go('m/wallet');
+}
+function countDirect(id){return Object.values(DB.members).filter(m=>m.sponsorId===id).length}
+
+/* donut chart (inline SVG) */
+function donutSVG(data){
+  const total=data.reduce((s,d)=>s+d.value,0)||1;
+  const r=42,cx=55,cy=55,circum=2*Math.PI*r;
+  let offset=0;
+  const segs=data.map(d=>{
+    const frac=d.value/total;
+    const len=frac*circum;
+    const seg=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${d.color}" stroke-width="14" stroke-dasharray="${len} ${circum-len}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})"/>`;
+    offset+=len;return seg;
+  }).join('');
+  const leg=data.map(d=>`<div class="li"><span class="dot" style="background:${d.color}"></span><span style="flex:1">${d.label}</span><b class="mono">${fmtINR(rupee(d.value))}</b></div>`).join('');
+  return `<svg class="donut" viewBox="0 0 110 110">${segs}<circle cx="${cx}" cy="${cy}" r="30" fill="#fff"/><text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="11" fill="#64748b" font-weight="700">Total</text><text x="${cx}" y="${cy+12}" text-anchor="middle" font-size="13" fill="#0f172a" font-weight="800">${fmtINR(rupee(total-1<0?0:total)).replace('₹','₹')}</text></svg><div class="donut-leg">${leg}</div>`;
+}
+
+/* ===================================================================
+   MEMBER — GENEALOGY
+   =================================================================== */
+function viewGenealogy(c){
+  const me=DB.members[DB.session.userId];
+  c.innerHTML=`
+    <div class="card" style="padding:8px">
+      <div class="between" style="padding:6px 8px">
+        <h3 style="margin:0">${I.tree} Binary Tree</h3>
+        <div class="tiny muted">3 levels • tap node to drill in</div>
+      </div>
+      <div id="treeHost"></div>
+    </div>
+    <div class="section-title">Sponsor Line (Level Income)</div>
+    <div class="card" id="sponsorLine"></div>
+    <div class="section-title">Level Income Table</div>
+    <div class="card" id="levelTable"></div>
+  `;
+  renderTree(me,3);
+  renderSponsorLine(me);
+  renderLevelTable(me);
+}
+let treeFocus=null;
+function renderTree(root,depth){
+  const host=$('#treeHost');host.innerHTML='';
+  const wrap=el('div','tree-scroll');
+  wrap.appendChild(buildTreeNode(root,depth,0,root.id));
+  host.appendChild(wrap);
+  // breadcrumbs / controls
+  const bc=el('div','between',`<div class="tiny muted">Viewing: <b style="color:var(--ink)">${root.name}</b> (${root.id})</div>`);
+  const ctrls=el('div');
+  if(treeFocus!==DB.session.userId){
+    const back=el('button','btn sm ghost','↑ Up');back.onclick=()=>{const p=DB.members[treeFocus].parentId;if(p){treeFocus=p;renderTree(DB.members[p],3)}};ctrls.appendChild(back);
+  }
+  const reset=el('button','btn sm ghost','Reset');reset.onclick=()=>{treeFocus=DB.session.userId;renderTree(DB.members[DB.session.userId],3)};ctrls.appendChild(reset);
+  bc.appendChild(ctrls);
+  host.insertBefore(bc,wrap);
+}
+function buildTreeNode(m,depth,level,rootId){
+  const node=el('div','tree-node');
+  const card=el('div','tree-card'+(m.id===rootId?' me':''));
+  if(level>0){
+    const tag=el('span','side-tag '+m.placement,m.placement==='L'?'L':'R');
+    card.appendChild(tag);
+  }
+  card.appendChild(el('div','av',initials(m.name)));
+  card.appendChild(el('div','name',m.name));
+  card.appendChild(el('div','id',m.id));
+  card.appendChild(el('div','tiny',`L:${m.legCountLeft} R:${m.legCountRight}`));
+  card.onclick=()=>{treeFocus=m.id;renderTree(m,3)};
+  node.appendChild(card);
+  if(level<depth-1){
+    const ch=el('div','tree-children');
+    const lc=m.leftChild&&DB.members[m.leftChild];
+    const rc=m.rightChild&&DB.members[m.rightChild];
+    [lc,rc].forEach((child,i)=>{
+      const branch=el('div','tree-branch');
+      if(child)branch.appendChild(buildTreeNode(child,depth,level+1,rootId));
+      else{
+        const empty=el('div','tree-node');
+        const ec=el('div','tree-card empty');
+        ec.appendChild(el('div','av','—'));
+        ec.appendChild(el('div','name','Empty'));
+        ec.appendChild(el('div','id',i===0?'Left leg':'Right leg'));
+        empty.appendChild(ec);branch.appendChild(empty);
+      }
+      ch.appendChild(branch);
+    });
+    node.appendChild(ch);
+  }else if(m.leftChild||m.rightChild){
+    const more=el('div','tiny muted','… tap to expand');
+    node.appendChild(more);
+  }
+  return node;
+}
+function renderSponsorLine(me){
+  const host=$('#sponsorLine');
+  const line=sponsorLine(me.id);
+  if(!line.length){host.innerHTML=`<div class="empty-state">You are at the top — no upline sponsors.</div>`;return}
+  host.innerHTML='';
+  line.forEach((sid,i)=>{
+    const s=DB.members[sid];
+    const pct_=DB.plan.levelPct[i]||0;
+    const row=el('div','level-row');
+    row.appendChild(el('div','lv',String(i+1)));
+    row.appendChild(el('div','lv-meta',`<div class="n">${s.name}</div><div class="s">${sid} • joined ${s.joinedAt}</div>`));
+    row.appendChild(el('div','lv-pct',pct_+'%'));
+    host.appendChild(row);
+  });
+}
+function renderLevelTable(me){
+  const host=$('#levelTable');
+  const rows=DB.plan.levelPct.map((p,i)=>`<tr><td class="num">${i+1}</td><td>${p}% of B.V.</td><td class="num">${fmtINR(rupee(DB.plan.bvPerJoining*p/100))}</td></tr>`).join('');
+  host.innerHTML=`<div class="table-wrap"><table><thead><tr><th class="num">Level</th><th>Rate</th><th class="num">Per ₹1,000 B.V.</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="tiny muted mt8">20 levels • sponsor line (assumption 8) • totals 83% of B.V. before 20% direct + 10% binary.</p>`;
+}
+
+/* ===================================================================
+   MEMBER — INCOME REPORTS
+   =================================================================== */
+function viewIncome(c){
+  const me=DB.members[DB.session.userId];
+  const tabs=[{k:'all',l:'All'},{k:'direct',l:'Direct'},{k:'binary',l:'Binary'},{k:'level',l:'Level'},{k:'reward',l:'Reward'}];
+  let active='all';
+  c.innerHTML=`
+    <div class="card">
+      <h3>${I.chart} Income Statement</h3>
+      <div class="grid grid-4" style="margin-bottom:8px">
+        <div class="stat accent"><div class="label">Direct</div><div class="value mono" style="font-size:15px">${fmtINR(rupee(me.totals.direct))}</div></div>
+        <div class="stat accent"><div class="label">Binary</div><div class="value mono" style="font-size:15px">${fmtINR(rupee(me.totals.binary))}</div></div>
+        <div class="stat gold"><div class="label">Level</div><div class="value mono" style="font-size:15px">${fmtINR(rupee(me.totals.level))}</div></div>
+        <div class="stat gold"><div class="label">Reward</div><div class="value mono" style="font-size:15px">${fmtINR(rupee(me.totals.reward))}</div></div>
+      </div>
+      <div class="tabs" id="incTabs">${tabs.map(t=>`<div class="tab ${t.k===active?'active':''}" data-k="${t.k}">${t.l}</div>`).join('')}</div>
+      <div id="incList"></div>
+    </div>`;
+  const draw=()=>{
+    let entries=(DB.ledger||[]).filter(e=>e.memberId===me.id);
+    if(active!=='all')entries=entries.filter(e=>e.type===active);
+    entries=entries.slice().sort((a,b)=>b.ts-a.ts);
+    const host=$('#incList');
+    if(!entries.length){host.innerHTML=`<div class="empty-state">No income entries yet.</div>`;return}
+    host.innerHTML='';
+    entries.forEach(e=>{
+      const src=e.ref&&DB.members[e.ref]?DB.members[e.ref].name:(e.ref||'—');
+      const r=el('div','ledger-row');
+      const ico=el('div','ico in',incomeIcon(e.type));
+      r.appendChild(ico);
+      r.appendChild(el('div','meta',`<div class="t">${e.note||incomeLabel(e.type)}</div><div class="d">${e.date} • ${src}</div>`));
+      r.appendChild(el('div','amt in','+'+fmtINR(rupee(e.amount))));
+      host.appendChild(r);
+    });
+  };
+  $$('#incTabs .tab').forEach(t=>t.onclick=()=>{
+    $$('#incTabs .tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');
+    active=t.dataset.k;draw();
+  });
+  draw();
+}
+function incomeIcon(t){return {direct:'👤',binary:'⚖️',level:'📊',reward:'🎁',withdraw:'↗️',refund:'↘️'}[t]||'💰'}
+function incomeLabel(t){return {direct:'Direct sponsor income',binary:'Binary match income',level:'Level repurchase income',reward:'Reward income',withdraw:'Payout debit',refund:'Payout refund'}[t]||t}
+
+/* ===================================================================
+   MEMBER — WALLET & PAYOUTS
+   =================================================================== */
+function viewWallet(c){
+  const me=DB.members[DB.session.userId];
+  const ledger=(DB.ledger||[]).filter(e=>e.memberId===me.id).slice().sort((a,b)=>b.ts-a.ts);
+  const reqs=(DB.payouts||[]).filter(p=>p.memberId===me.id).slice().sort((a,b)=>(b.requestedAt||'').localeCompare(a.requestedAt||''));
+  c.innerHTML=`
+    <div class="wallet-hero">
+      <div class="lbl">Available Balance</div>
+      <div class="bal mono">${fmtINR(rupee(me.walletBalance))}</div>
+      <div class="row">
+        <div class="item"><div>Total Earned</div><div class="v mono">${fmtINR(rupee((me.totals.direct||0)+(me.totals.binary||0)+(me.totals.level||0)+(me.totals.reward||0)))}</div></div>
+        <div class="item"><div>Min Withdrawal</div><div class="v mono">${fmtINR(rupee(DB.plan.payoutMinPaise))}</div></div>
+      </div>
+    </div>
+    <button class="btn block mt12 gold" id="reqBtn">${I.cash} Request Payout</button>
+    <div class="section-title">Payout Requests</div>
+    <div class="card" id="payoutList"></div>
+    <div class="section-title">Wallet Ledger</div>
+    <div class="card" id="ledgerList"></div>
+  `;
+  // payout list
+  const ph=$('#payoutList');
+  if(!reqs.length){ph.innerHTML=`<div class="empty-state">No payout requests yet.</div>`}
+  else{
+    ph.innerHTML=`<div class="table-wrap"><table><thead><tr><th>Req ID</th><th class="num">Amount</th><th class="num">Payable</th><th>Status</th></tr></thead><tbody>
+      ${reqs.map(r=>`<tr><td>${r.id}</td><td class="num">${fmtINR(rupee(r.amount))}</td><td class="num">${fmtINR(rupee(r.payable))}</td><td>${payoutBadge(r.status)}</td></tr>`).join('')}
+    </tbody></table></div>`;
+  }
+  // ledger
+  const lh=$('#ledgerList');
+  if(!ledger.length){lh.innerHTML=`<div class="empty-state">No transactions yet.</div>`}
+  else{
+    ledger.slice(0,40).forEach(e=>{
+      const out=e.amount<0;
+      const r=el('div','ledger-row');
+      r.appendChild(el('div','ico '+(out?'out':'in'),out?'↗':'↘'));
+      r.appendChild(el('div','meta',`<div class="t">${e.note||incomeLabel(e.type)}</div><div class="d">${e.date} • ${e.type}</div>`));
+      r.appendChild(el('div','amt '+(out?'out':'in'),(out?'':'+')+fmtINR(rupee(Math.abs(e.amount)))));
+      lh.appendChild(r);
+    });
+  }
+  $('#reqBtn').onclick=()=>openPayoutModal(me);
+}
+function payoutBadge(s){return {pending:'<span class="badge amber">Pending</span>',approved:'<span class="badge blue">Approved</span>',paid:'<span class="badge green">Paid</span>',rejected:'<span class="badge red">Rejected</span>'}[s]||s}
+function openPayoutModal(me){
+  if(me.kyc.status!=='approved'){toast('Complete & get KYC approved first','error');go('m/profile');return}
+  modal(`Request Payout`,`
+    <div class="wallet-hero" style="margin-bottom:12px">
+      <div class="lbl">Available</div><div class="bal mono" style="font-size:22px">${fmtINR(rupee(me.walletBalance))}</div>
+    </div>
+    <div class="field"><label>Withdrawal amount (₹)</label><input class="input mono" id="pa" type="number" min="${rupee(DB.plan.payoutMinPaise)}" placeholder="Min ${fmtINR(rupee(DB.plan.payoutMinPaise))}"></div>
+    <div class="card tight" style="background:#f8fafc">
+      <div class="kv"><span class="k">Admin charge (${DB.plan.adminChargePct}%)</span><span class="v mono" id="dAdm">₹0</span></div>
+      <div class="kv"><span class="k">TDS (${DB.plan.tdsPct}%)</span><span class="v mono" id="dTds">₹0</span></div>
+      <div class="kv"><span class="k bold">Payable</span><span class="v mono bold" id="dPay" style="color:var(--green)">₹0</span></div>
+    </div>
+    <div class="hint">Weekly payout • payable to ${me.kyc.bank||'—'} ••${(me.kyc.acct||'').slice(-4)}</div>
+  `,[
+    {l:'Cancel',cls:'secondary',a:closeModal},
+    {l:'Submit Request',cls:'',a:()=>{
+      const amt=PAISE(parseFloat($('#pa').value||0)*100);
+      try{requestPayout(me.id,amt);toast('Payout requested','success');closeModal();render()}catch(e){toast(e.message,'error')}
+    }}
+  ]);
+  const recompute=()=>{
+    const amt=parseFloat($('#pa').value||0)*100;
+    const adm=PAISE(amt*DB.plan.adminChargePct/100),tds=PAISE(amt*DB.plan.tdsPct/100);
+    $('#dAdm').textContent=fmtINR(rupee(adm));$('#dTds').textContent=fmtINR(rupee(tds));
+    $('#dPay').textContent=fmtINR(rupee(amt-adm-tds));
+  };
+  $('#pa').oninput=recompute;
+}
+
+/* ===================================================================
+   MEMBER — PROFILE & KYC
+   =================================================================== */
+function viewProfile(c){
+  const me=DB.members[DB.session.userId];
+  const direct=Object.values(DB.members).filter(m=>m.sponsorId===me.id);
+  c.innerHTML=`
+    <div class="card center" style="padding:18px">
+      <div class="avatar" style="width:64px;height:64px;font-size:24px;margin:0 auto 8px">${initials(me.name)}</div>
+      <div class="bold" style="font-size:17px">${me.name}</div>
+      <div class="muted small">${me.id} • ${me.mobile||'no mobile'}</div>
+      <div class="rank-chip mt8">${I.star} ${me.rank}</div>
+    </div>
+    <div class="section-title">Account</div>
+    <div class="card">
+      <div class="kv"><span class="k">Member ID</span><span class="v mono">${me.id}</span></div>
+      <div class="kv"><span class="k">Sponsor</span><span class="v">${me.sponsorId?DB.members[me.sponsorId].name+' ('+me.sponsorId+')':'—'}</span></div>
+      <div class="kv"><span class="k">Placement</span><span class="v">${me.placement==='L'?'Left':'Right'} leg</span></div>
+      <div class="kv"><span class="k">Joined</span><span class="v">${me.joinedAt}</span></div>
+      <div class="kv"><span class="k">Direct referrals</span><span class="v mono">${direct.length}</span></div>
+      <div class="kv"><span class="k">Email</span><span class="v">${me.email||'—'}</span></div>
+    </div>
+    <div class="section-title">KYC & Bank</div>
+    <div class="card">
+      <div class="between mb8">
+        <span class="small muted">Verification status</span>
+        ${kycBadge(me.kyc.status)}
+      </div>
+      <div class="kv"><span class="k">PAN</span><span class="v mono">${me.kyc.pan||'—'}</span></div>
+      <div class="kv"><span class="k">Bank</span><span class="v">${me.kyc.bank||'—'}</span></div>
+      <div class="kv"><span class="k">IFSC</span><span class="v mono">${me.kyc.ifsc||'—'}</span></div>
+      <div class="kv"><span class="k">Account No.</span><span class="v mono">${me.kyc.acct?'••••'+me.kyc.acct.slice(-4):'—'}</span></div>
+      <div class="kv"><span class="k">ID Type</span><span class="v">${me.kyc.idType||'—'}</span></div>
+      <div class="kv"><span class="k">ID Number</span><span class="v mono">${me.kyc.idNumber||'—'}</span></div>
+      <button class="btn secondary block mt12" id="editKyc">Update KYC Details</button>
+    </div>
+    <div class="section-title">Direct Referrals</div>
+    <div class="card" id="directList"></div>
+  `;
+  const dh=$('#directList');
+  if(!direct.length){dh.innerHTML=`<div class="empty-state">No direct referrals yet.</div>`}
+  else direct.forEach(d=>{
+    const r=el('div','ledger-row');
+    r.appendChild(el('div','avatar sm',initials(d.name)));
+    r.appendChild(el('div','meta',`<div class="t">${d.name}</div><div class="d">${d.id} • ${d.placement==='L'?'Left':'Right'} • ${d.joinedAt}</div>`));
+    r.appendChild(el('div','amt',kycBadge(d.kyc.status)));
+    dh.appendChild(r);
+  });
+  $('#editKyc').onclick=()=>openKycModal(me);
+}
+function kycBadge(s){return {approved:'<span class="badge green">Approved</span>',pending:'<span class="badge amber">Pending</span>',rejected:'<span class="badge red">Rejected</span>'}[s]||s}
+function openKycModal(me){
+  modal(`Update KYC`,`
+    <div class="field"><label>PAN</label><input class="input mono" id="kPan" value="${me.kyc.pan||''}" placeholder="ABCDE1234F"></div>
+    <div class="field-row">
+      <div class="field"><label>Bank</label><input class="input" id="kBank" value="${me.kyc.bank||''}" placeholder="HDFC Bank"></div>
+      <div class="field"><label>IFSC</label><input class="input mono" id="kIfsc" value="${me.kyc.ifsc||''}" placeholder="HDFC0001234"></div>
+    </div>
+    <div class="field"><label>Account Number</label><input class="input mono" id="kAcct" value="${me.kyc.acct||''}" placeholder="1234567890"></div>
+    <div class="field-row">
+      <div class="field"><label>ID Type</label><select class="select" id="kIdType"><option value="">Select</option><option>Aadhaar</option><option>PAN</option><option>Voter ID</option><option>Passport</option></select></div>
+      <div class="field"><label>ID Number</label><input class="input mono" id="kIdNum" value="${me.kyc.idNumber||''}"></div>
+    </div>
+    <div class="field"><label>ID proof upload</label><input class="input" type="file" id="kFile"><div class="hint">Simulated — no file is actually stored.</div></div>
+  `,[
+    {l:'Cancel',cls:'secondary',a:closeModal},
+    {l:'Submit for review',cls:'',a:()=>{
+      me.kyc.pan=$('#kPan').value.trim().toUpperCase();
+      me.kyc.bank=$('#kBank').value.trim();
+      me.kyc.ifsc=$('#kIfsc').value.trim().toUpperCase();
+      me.kyc.acct=$('#kAcct').value.trim();
+      me.kyc.idType=$('#kIdType').value;
+      me.kyc.idNumber=$('#kIdNum').value.trim();
+      me.kyc.status='pending';
+      audit('kyc_submit',{member:me.id});
+      saveDB();
+      toast('KYC submitted for review','success');closeModal();render();
+    }}
+  ]);
+  if(me.kyc.idType)$('#kIdType').value=me.kyc.idType;
+}
+
+/* ===================================================================
+   MODAL HELPER
+   =================================================================== */
+function modal(title,bodyHTML,buttons){
+  const bg=$('#modalBg');
+  bg.innerHTML=`<div class="modal">
+    <div class="modal-head"><h3>${title}</h3><button class="icon-btn" style="color:var(--muted)" data-close>${I.x}</button></div>
+    <div class="modal-body">${bodyHTML}</div>
+    ${buttons?`<div class="modal-foot">${buttons.map((b,i)=>`<button class="btn ${b.cls||''}" data-i="${i}">${b.l}</button>`).join('')}</div>`:''}
+  </div>`;
+  bg.classList.add('open');
+  bg.querySelector('[data-close]').onclick=closeModal;
+  if(buttons)buttons.forEach((b,i)=>{bg.querySelector(`[data-i="${i}"]`).onclick=b.a});
+}
+function closeModal(){$('#modalBg').classList.remove('open');$('#modalBg').innerHTML=''}
+
+/* ===================================================================
+   ADMIN — DASHBOARD
+   =================================================================== */
+function viewAdminDashboard(c){
+  const members=Object.values(DB.members).filter(m=>m.role==='member');
+  const joinToday=members.filter(m=>m.joinedAt===today()).length;
+  const totalPayouts=(DB.payouts||[]).filter(p=>p.status==='paid').reduce((s,p)=>s+p.payable,0);
+  const pendingPayouts=(DB.payouts||[]).filter(p=>p.status==='pending').length;
+  const turnover=members.length*100000; // ₹1,000 joining each
+  const totalIncomePaid=(DB.ledger||[]).filter(e=>e.amount>0).reduce((s,e)=>s+e.amount,0);
+  // last 7 days joinings bar chart
+  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d.toISOString().slice(0,10))}
+  const counts=days.map(d=>members.filter(m=>m.joinedAt===d).length);
+  const maxCount=Math.max(1,...counts);
+  const kycPending=members.filter(m=>m.kyc.status==='pending').length;
+
+  c.innerHTML=`
+    <div class="section-title">Overview</div>
+    <div class="grid grid-4">
+      <div class="stat accent"><div class="label">Members</div><div class="value mono">${members.length}</div><div class="sub">${joinToday} joined today</div></div>
+      <div class="stat"><div class="label">Turnover</div><div class="value mono" style="font-size:16px">${fmtINR(rupee(turnover))}</div><div class="sub">₹1,000 × joins</div></div>
+      <div class="stat gold"><div class="label">Income Paid</div><div class="value mono" style="font-size:16px">${fmtINR(rupee(totalIncomePaid))}</div><div class="sub">all-time credits</div></div>
+      <div class="stat"><div class="label">Payouts Paid</div><div class="value mono" style="font-size:16px">${fmtINR(rupee(totalPayouts))}</div><div class="sub">${pendingPayouts} pending</div></div>
+    </div>
+
+    <div class="section-title">Joinings — last 7 days</div>
+    <div class="card">
+      <div class="bars">
+        ${days.map((d,i)=>`<div class="barc"><div class="bl" style="height:${(counts[i]/maxCount)*100}%" title="${counts[i]}"></div><div class="bx">${d.slice(8)}</div></div>`).join('')}
+      </div>
+    </div>
+
+    <div class="section-title">Quick Actions</div>
+    <div class="grid grid-2">
+      <div class="card" style="cursor:pointer" data-go="a/members"><div class="row-flex">${I.users}<div><div class="bold">Manage Members</div><div class="small muted">${members.length} total • ${kycPending} KYC pending</div></div></div></div>
+      <div class="card" style="cursor:pointer" data-go="a/payouts"><div class="row-flex">${I.cash}<div><div class="bold">Payouts</div><div class="small muted">${pendingPayouts} awaiting review</div></div></div></div>
+      <div class="card" style="cursor:pointer" data-go="a/plan"><div class="row-flex">${I.settings}<div><div class="bold">Plan Settings</div><div class="small muted">Joining ₹1,000 • 20% / 10% / 20-level</div></div></div></div>
+      <div class="card" style="cursor:pointer" data-go="a/reports"><div class="row-flex">${I.chart}<div><div class="bold">Reports</div><div class="small muted">Export Excel</div></div></div></div>
+    </div>
+
+    <div class="section-title">Daily Binary Closing</div>
+    <div class="card">
+      <div class="between">
+        <div><div class="small muted">Today's closing</div><div class="bold">${today()}</div></div>
+        <button class="btn sm" id="runCloseBtn">Run Closing Now</button>
+      </div>
+      <div id="closeResult" class="mt8"></div>
+    </div>
+  `;
+  $$('[data-go]',c).forEach(x=>x.onclick=()=>go(x.dataset.go));
+  $('#runCloseBtn').onclick=()=>{
+    const res=runBinaryClosing(today());
+    const paid=res.filter(r=>r.paid>0);
+    $('#closeResult').innerHTML=`<div class="badge green mt8">${I.check} ${res.length} members evaluated • ${paid.length} paid • ${fmtINR(rupee(paid.reduce((s,r)=>s+r.paid,0)))} total binary paid</div>`;
+    toast('Binary closing done','success');
+  };
+}
+
+/* ===================================================================
+   ADMIN — MEMBER MANAGEMENT
+   =================================================================== */
+function viewAdminMembers(c){
+  const all=Object.values(DB.members).filter(m=>m.role==='member');
+  let q='',filterKyc='all';
+  c.innerHTML=`
+    <div class="card">
+      <h3>${I.users} Member Management</h3>
+      <div class="field-row" style="align-items:center">
+        <div class="field" style="flex:1"><input class="input" id="mq" placeholder="Search name, ID, mobile, PAN..."></div>
+      </div>
+      <div class="tabs" id="kycTabs">
+        <div class="tab active" data-k="all">All</div>
+        <div class="tab" data-k="approved">KYC Approved</div>
+        <div class="tab" data-k="pending">KYC Pending</div>
+        <div class="tab" data-k="rejected">KYC Rejected</div>
+        <div class="tab" data-k="blocked">Blocked</div>
+      </div>
+      <div class="tiny muted mb8" id="mcount"></div>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Sponsor</th><th class="num">Wallet</th><th>KYC</th><th></th></tr></thead><tbody id="mrows"></tbody></table></div>
+    </div>`;
+  const draw=()=>{
+    let list=all.filter(m=>{
+      if(filterKyc==='blocked')return m.blocked;
+      if(filterKyc==='approved')return m.kyc.status==='approved'&&!m.blocked;
+      if(filterKyc==='pending')return m.kyc.status==='pending'&&!m.blocked;
+      if(filterKyc==='rejected')return m.kyc.status==='rejected'&&!m.blocked;
+      return true;
+    });
+    if(q){const ql=q.toLowerCase();list=list.filter(m=>(m.name+' '+m.id+' '+(m.mobile||'')+' '+(m.kyc.pan||'')).toLowerCase().includes(ql))}
+    $('#mcount').textContent=`${list.length} of ${all.length} members`;
+    const rows=$('#mrows');rows.innerHTML='';
+    list.slice(0,100).forEach(m=>{
+      const tr=el('tr');
+      tr.appendChild(el('td','mono',m.id));
+      tr.appendChild(el('td','',`<div class="row-flex"><div class="avatar sm">${initials(m.name)}</div><div><div class="bold">${m.name}</div><div class="tiny muted">${m.mobile||''}</div></div></div>`));
+      tr.appendChild(el('td','mono small',m.sponsorId||'—'));
+      tr.appendChild(el('td','num mono',fmtINR(rupee(m.walletBalance))));
+      tr.appendChild(el('td','',m.blocked?'<span class="badge red">Blocked</span>':kycBadge(m.kyc.status)));
+      const act=el('td','');const b=el('button','btn sm ghost','Manage');b.onclick=()=>openMemberModal(m);act.appendChild(b);
+      tr.appendChild(act);rows.appendChild(tr);
+    });
+    if(!list.length)rows.innerHTML=`<tr><td colspan="6"><div class="empty-state">No members match.</div></td></tr>`;
+  };
+  $('#mq').oninput=e=>{q=e.target.value;draw()};
+  $$('#kycTabs .tab').forEach(t=>t.onclick=()=>{$$('#kycTabs .tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');filterKyc=t.dataset.k;draw()});
+  draw();
+}
+function openMemberModal(m){
+  const fresh=DB.members[m.id];
+  const direct=Object.values(DB.members).filter(x=>x.sponsorId===fresh.id);
+  modal(`${fresh.name} (${fresh.id})`,`
+    <div class="grid grid-3 mb8">
+      <div class="stat tight"><div class="label">Wallet</div><div class="value mono" style="font-size:14px">${fmtINR(rupee(fresh.walletBalance))}</div></div>
+      <div class="stat tight"><div class="label">Left / Right</div><div class="value mono" style="font-size:14px">${fresh.legCountLeft}/${fresh.legCountRight}</div></div>
+      <div class="stat tight"><div class="label">Direct</div><div class="value mono" style="font-size:14px">${direct.length}</div></div>
+    </div>
+    <div class="kv"><span class="k">Sponsor</span><span class="v">${fresh.sponsorId||'—'}</span></div>
+    <div class="kv"><span class="k">Placement</span><span class="v">${fresh.placement==='L'?'Left':'Right'} under ${fresh.parentId||'—'}</span></div>
+    <div class="kv"><span class="k">Joined</span><span class="v">${fresh.joinedAt}</span></div>
+    <div class="kv"><span class="k">Carry L/R</span><span class="v mono">${fmtINR(rupee(fresh.carryLeft))} / ${fmtINR(rupee(fresh.carryRight))}</span></div>
+    <div class="kv"><span class="k">Rank</span><span class="v">${fresh.rank}</span></div>
+    <div class="kv"><span class="k">KYC</span><span class="v">${kycBadge(fresh.kyc.status)}</span></div>
+    <div class="kv"><span class="k">PAN</span><span class="v mono">${fresh.kyc.pan||'—'}</span></div>
+    <div class="kv"><span class="k">Bank</span><span class="v">${fresh.kyc.bank||'—'} ••${(fresh.kyc.acct||'').slice(-4)}</span></div>
+    <hr>
+    <div class="small muted mb8">Manual actions are recorded in the audit log.</div>
+  `,[
+    {l:'Close',cls:'secondary',a:closeModal},
+    ...(fresh.kyc.status==='pending'?[{l:'Approve KYC',cls:'',a:()=>{fresh.kyc.status='approved';audit('kyc_approve',{member:fresh.id});saveDB();toast('KYC approved','success');closeModal();render()}}]:[]),
+    ...(fresh.kyc.status==='pending'||fresh.kyc.status==='approved'?[{l:'Reject KYC',cls:'danger',a:()=>{fresh.kyc.status='rejected';audit('kyc_reject',{member:fresh.id});saveDB();toast('KYC rejected','error');closeModal();render()}}]:[]),
+    ...(fresh.blocked?[{l:'Unblock',cls:'gold',a:()=>{fresh.blocked=false;audit('member_unblock',{member:fresh.id});saveDB();toast('Member unblocked','success');closeModal();render()}}]:[{l:'Block',cls:'danger',a:()=>{fresh.blocked=true;audit('member_block',{member:fresh.id});saveDB();toast('Member blocked','error');closeModal();render()}}]),
+  ]);
+}
+
+/* ===================================================================
+   ADMIN — PLAN SETTINGS
+   =================================================================== */
+function viewPlanSettings(c){
+  const p=DB.plan;
+  c.innerHTML=`
+    <div class="card">
+      <h3>${I.settings} Compensation Plan</h3>
+      <div class="small muted mb8">Every value is admin-editable. Changes are logged and apply to new income runs.</div>
+      <div class="field-row">
+        <div class="field"><label>Joining fee (₹)</label><input class="input mono" id="pJoin" type="number" value="${rupee(p.joiningFee)}"></div>
+        <div class="field"><label>B.V. per joining (₹)</label><input class="input mono" id="pBv" type="number" value="${rupee(p.bvPerJoining)}"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Direct sponsor (%)</label><input class="input mono" id="pDirect" type="number" value="${p.directSponsorPct}"></div>
+        <div class="field"><label>Binary (%)</label><input class="input mono" id="pBinary" type="number" value="${p.binaryPct}"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Binary daily cap (₹)</label><input class="input mono" id="pCap" type="number" value="${rupee(p.binaryDailyCapPaise)}"></div>
+        <div class="field"><label>Cap excess policy</label><select class="select" id="pExcess"><option value="lapse" ${p.binaryCapExcess==='lapse'?'selected':''}>Lapse</option><option value="carry" ${p.binaryCapExcess==='carry'?'selected':''}>Carry forward</option></select></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Level Repurchase Income (% of B.V.)</h3>
+      <div class="grid grid-4" id="levelInputs"></div>
+      <div class="tiny muted mt8">Sum: <b id="levelSum"></b>% — note says 83% across 20 levels.</div>
+    </div>
+    <div class="card">
+      <h3>Reward Milestones</h3>
+      <div id="rewardRows"></div>
+      <button class="btn sm secondary mt8" id="addReward">${I.plus} Add milestone</button>
+      <div class="tiny muted mt8">Reward unit: member counts on each leg, paid once (assumption 6).</div>
+    </div>
+    <div class="card">
+      <h3>Payout Rules</h3>
+      <div class="field-row">
+        <div class="field"><label>Min withdrawal (₹)</label><input class="input mono" id="pMin" type="number" value="${rupee(p.payoutMinPaise)}"></div>
+        <div class="field"><label>Payout cycle</label><select class="select" id="pCycle"><option ${p.payoutDay==='weekly'?'selected':''}>weekly</option><option ${p.payoutDay==='daily'?'selected':''}>daily</option><option ${p.payoutDay==='monthly'?'selected':''}>monthly</option></select></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Admin charge (%)</label><input class="input mono" id="pAdm" type="number" value="${p.adminChargePct}"></div>
+        <div class="field"><label>TDS (%)</label><input class="input mono" id="pTds" type="number" value="${p.tdsPct}"></div>
+      </div>
+    </div>
+    <button class="btn block" id="savePlan">Save Plan Settings</button>
+  `;
+  // level inputs
+  const li=$('#levelInputs');li.innerHTML='';
+  p.levelPct.forEach((v,i)=>{
+    const f=el('div','field');
+    f.innerHTML=`<label>Level ${i+1}</label><input class="input mono" data-lv="${i}" type="number" value="${v}" step="0.5">`;
+    li.appendChild(f);
+  });
+  const updSum=()=>{$('#levelSum').textContent=p.levelPct.reduce((s,x)=>s+Number(x||0),0).toFixed(1)};
+  $$('[data-lv]',li).forEach(inp=>inp.oninput=()=>{p.levelPct[+inp.dataset.lv]=parseFloat(inp.value||0);updSum()});
+  updSum();
+  // reward rows
+  const rr=$('#rewardRows');
+  const drawRewards=()=>{
+    rr.innerHTML='';
+    p.rewards.forEach((r,i)=>{
+      const row=el('div','field-row');
+      row.innerHTML=`<div class="field"><label>Left members</label><input class="input mono" data-ri="${i}" data-f="left" type="number" value="${r.left}"></div>
+        <div class="field"><label>Right members</label><input class="input mono" data-ri="${i}" data-f="right" type="number" value="${r.right}"></div>
+        <div class="field"><label>Reward (₹)</label><input class="input mono" data-ri="${i}" data-f="amount" type="number" value="${rupee(r.amount)}"></div>`;
+      rr.appendChild(row);
+    });
+    $$('[data-ri]',rr).forEach(inp=>inp.oninput=()=>{p.rewards[+inp.dataset.ri][inp.dataset.f]=parseFloat(inp.value||0)*(inp.dataset.f==='amount'?100:1)});
+  };
+  drawRewards();
+  $('#addReward').onclick=()=>{p.rewards.push({left:0,right:0,amount:0});drawRewards()};
+  // save
+  $('#savePlan').onclick=()=>{
+    p.joiningFee=PAISE(parseFloat($('#pJoin').value||0)*100);
+    p.bvPerJoining=PAISE(parseFloat($('#pBv').value||0)*100);
+    p.directSponsorPct=parseFloat($('#pDirect').value||0);
+    p.binaryPct=parseFloat($('#pBinary').value||0);
+    p.binaryDailyCapPaise=PAISE(parseFloat($('#pCap').value||0)*100);
+    p.binaryCapExcess=$('#pExcess').value;
+    p.payoutMinPaise=PAISE(parseFloat($('#pMin').value||0)*100);
+    p.payoutDay=$('#pCycle').value;
+    p.adminChargePct=parseFloat($('#pAdm').value||0);
+    p.tdsPct=parseFloat($('#pTds').value||0);
+    audit('plan_change',{joined:today()});
+    saveDB();
+    toast('Plan saved — new values apply from next income run','success');
+  };
+}
+
+/* ===================================================================
+   ADMIN — PAYOUT MANAGEMENT
+   =================================================================== */
+function viewPayoutMgmt(c){
+  const reqs=(DB.payouts||[]).slice().sort((a,b)=>(b.requestedAt||'').localeCompare(a.requestedAt||''));
+  const pending=reqs.filter(r=>r.status==='pending');
+  const paid=reqs.filter(r=>r.status==='paid');
+  const totalPending=pending.reduce((s,r)=>s+r.amount,0);
+  const totalPaid=paid.reduce((s,r)=>s+r.payable,0);
+  c.innerHTML=`
+    <div class="grid grid-3 mb8">
+      <div class="stat accent"><div class="label">Pending</div><div class="value mono">${pending.length}</div><div class="sub">${fmtINR(rupee(totalPending))}</div></div>
+      <div class="stat"><div class="label">Paid</div><div class="value mono">${paid.length}</div><div class="sub">${fmtINR(rupee(totalPaid))}</div></div>
+      <div class="stat gold"><div class="label">Total Value</div><div class="value mono">${fmtINR(rupee(totalPending+totalPaid))}</div><div class="sub">all requests</div></div>
+    </div>
+    <div class="card">
+      <div class="between mb8">
+        <h3 style="margin:0">${I.cash} Payout Requests</h3>
+        <button class="btn sm secondary" id="exportBtn">${I.doc} Export Sheet</button>
+      </div>
+      <div class="tabs" id="pTabs">
+        <div class="tab active" data-s="pending">Pending (${pending.length})</div>
+        <div class="tab" data-s="approved">Approved</div>
+        <div class="tab" data-s="paid">Paid</div>
+        <div class="tab" data-s="rejected">Rejected</div>
+        <div class="tab" data-s="all">All</div>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Req</th><th>Member</th><th class="num">Amount</th><th class="num">Deductions</th><th class="num">Payable</th><th>Status</th><th></th></tr></thead><tbody id="prows"></tbody></table></div>
+    </div>`;
+  let st='pending';
+  const draw=()=>{
+    const list=st==='all'?reqs:reqs.filter(r=>r.status===st);
+    const rows=$('#prows');rows.innerHTML='';
+    if(!list.length){rows.innerHTML=`<tr><td colspan="7"><div class="empty-state">No ${st} payouts.</div></td></tr>`;return}
+    list.forEach(r=>{
+      const m=DB.members[r.memberId]||{name:'?'};
+      const tr=el('tr');
+      tr.appendChild(el('td','mono small',r.id));
+      tr.appendChild(el('td','',`<div class="bold">${m.name}</div><div class="tiny muted">${r.memberId}</div>`));
+      tr.appendChild(el('td','num mono',fmtINR(rupee(r.amount))));
+      tr.appendChild(el('td','num mono small',fmtINR(rupee(r.deductions.admin+r.deductions.tds))));
+      tr.appendChild(el('td','num mono bold',fmtINR(rupee(r.payable))));
+      tr.appendChild(el('td','',payoutBadge(r.status)));
+      const act=el('td','');
+      if(r.status==='pending'){
+        const ap=el('button','btn sm','Approve');ap.onclick=()=>{processPayout(r.id,'approved');toast('Approved','success');draw()};
+        const pj=el('button','btn sm danger','Reject');pj.onclick=()=>{processPayout(r.id,'rejected');toast('Rejected','error');draw()};
+        act.appendChild(ap);act.appendChild(el('span','',' '));act.appendChild(pj);
+      }else if(r.status==='approved'){
+        const mk=el('button','btn sm','Mark Paid');mk.onclick=()=>{r.status='paid';r.processedAt=nowISO();audit('payout_paid',{req:r.id,member:r.memberId});saveDB();toast('Marked paid','success');draw()};
+        act.appendChild(mk);
+      }
+      tr.appendChild(act);rows.appendChild(tr);
+    });
+  };
+  $$('#pTabs .tab').forEach(t=>t.onclick=()=>{$$('#pTabs .tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');st=t.dataset.s;draw()});
+  $('#exportBtn').onclick=()=>exportPayoutSheet(reqs);
+  draw();
+}
+function exportPayoutSheet(reqs){
+  const rows=[['Req ID','Member ID','Member Name','Amount','Admin Charge','TDS','Payable','Status','Requested','Processed']];
+  reqs.forEach(r=>{const m=DB.members[r.memberId]||{name:''};rows.push([r.id,r.memberId,m.name,rupee(r.amount),rupee(r.deductions.admin),rupee(r.deductions.tds),rupee(r.payable),r.status,r.requestedAt,r.processedAt||''])});
+  const csv=rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='payout_sheet_'+today()+'.csv';a.click();
+  toast('Payment sheet exported','success');
+}
+
+/* ===================================================================
+   ADMIN — REPORTS
+   =================================================================== */
+function viewReports(c){
+  const members=Object.values(DB.members).filter(m=>m.role==='member');
+  const turnover=members.length*100000;
+  const incomeByType={direct:0,binary:0,level:0,reward:0};
+  (DB.ledger||[]).forEach(e=>{if(incomeByType[e.type]!=null)incomeByType[e.type]+=e.amount});
+  const totalPaid=Object.values(incomeByType).reduce((s,v)=>s+v,0);
+  const payoutRatio=pct(totalPaid,turnover);
+  const topEarners=members.map(m=>({m,tot:((m.totals||{}).direct||0)+((m.totals||{}).binary||0)+((m.totals||{}).level||0)+((m.totals||{}).reward||0)})).sort((a,b)=>b.tot-a.tot).slice(0,10);
+  const maxEarn=topEarners[0]?topEarners[0].tot:1;
+  c.innerHTML=`
+    <div class="grid grid-4 mb8">
+      <div class="stat accent"><div class="label">Turnover</div><div class="value mono" style="font-size:15px">${fmtINR(rupee(turnover))}</div></div>
+      <div class="stat gold"><div class="label">Income Paid</div><div class="value mono" style="font-size:15px">${fmtINR(rupee(totalPaid))}</div></div>
+      <div class="stat"><div class="label">Payout Ratio</div><div class="value mono">${payoutRatio}%</div></div>
+      <div class="stat"><div class="label">Members</div><div class="value mono">${members.length}</div></div>
+    </div>
+    <div class="card">
+      <h3>${I.chart} Income by Type</h3>
+      <div class="bars">
+        ${Object.entries(incomeByType).map(([k,v])=>`<div class="barc"><div class="bl" style="height:${(v/(totalPaid||1))*100}%"></div><div class="bx">${k}<br>${fmtINR(rupee(v))}</div></div>`).join('')}
+      </div>
+      <div class="tiny muted mt8">PRD note: level (83%) + direct (20%) + binary (10%) can reach 113% of B.V. in the extreme case — flagged for the client's accountant.</div>
+    </div>
+    <div class="card">
+      <div class="between mb8"><h3 style="margin:0">Top Earners</h3><button class="btn sm secondary" id="expTop">${I.doc} Export</button></div>
+      <div class="table-wrap"><table><thead><tr><th>#</th><th>Member</th><th class="num">Total Earned</th><th class="num">Share</th></tr></thead><tbody>
+        ${topEarners.map((e,i)=>`<tr><td class="num">${i+1}</td><td><div class="row-flex"><div class="avatar sm">${initials(e.m.name)}</div><div><div class="bold">${e.m.name}</div><div class="tiny muted">${e.m.id}</div></div></div></td><td class="num mono">${fmtINR(rupee(e.tot))}</td><td class="num">${pct(e.tot,totalPaid)}%</td></tr>`).join('')}
+      </tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="between mb8"><h3 style="margin:0">All Members</h3><button class="btn sm secondary" id="expMem">${I.doc} Export Excel</button></div>
+      <div class="tiny muted">Exports a CSV of all members with wallet, team counts and totals — opens in Excel.</div>
+    </div>
+  `;
+  $('#expTop').onclick=()=>exportCSV('top_earners',[['Rank','Member ID','Name','Total Earned (₹)','Share %'],...topEarners.map((e,i)=>[i+1,e.m.id,e.m.name,rupee(e.tot),pct(e.tot,totalPaid)])]);
+  $('#expMem').onclick=()=>exportCSV('members',[['Member ID','Name','Mobile','Sponsor','Joined','Wallet (₹)','Left','Right','Direct (₹)','Binary (₹)','Level (₹)','Reward (₹)','KYC'],...members.map(m=>[m.id,m.name,m.mobile,m.sponsorId||'',m.joinedAt,rupee(m.walletBalance),m.legCountLeft,m.legCountRight,rupee((m.totals||{}).direct||0),rupee((m.totals||{}).binary||0),rupee((m.totals||{}).level||0),rupee((m.totals||{}).reward||0),m.kyc.status])]);
+}
+function exportCSV(name,rows){
+  const csv=rows.map(r=>r.map(x=>`"${String(x==null?'':x).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'_'+today()+'.csv';a.click();
+  toast('Exported '+name+'.csv','success');
+}
+
+/* ===================================================================
+   ADMIN — AUDIT LOG
+   =================================================================== */
+function viewAuditLog(c){
+  const log=(DB.audit||[]).slice().sort((a,b)=>(b.ts||'').localeCompare(a.ts||''));
+  c.innerHTML=`
+    <div class="card">
+      <div class="between mb8"><h3 style="margin:0">${I.shield} Audit Log</h3><span class="tiny muted">${log.length} entries</span></div>
+      <div class="field"><input class="input" id="aq" placeholder="Filter by action, actor, member..."></div>
+      <div id="alog"></div>
+    </div>`;
+  const draw=()=>{
+    const q=($('#aq').value||'').toLowerCase();
+    const list=log.filter(e=>!q||JSON.stringify(e).toLowerCase().includes(q));
+    const host=$('#alog');host.innerHTML='';
+    if(!list.length){host.innerHTML=`<div class="empty-state">No matching entries.</div>`;return}
+    list.slice(0,200).forEach(e=>{
+      const r=el('div','ledger-row');
+      const ico=el('div','ico in',auditIcon(e.action));
+      r.appendChild(ico);
+      r.appendChild(el('div','meta',`<div class="t">${auditLabel(e.action)}</div><div class="d">${e.ts} • by ${e.actor}${e.detail&&e.detail.member?' • '+e.detail.member:''}${e.detail&&e.detail.req?' • '+e.detail.req:''}</div>`));
+      host.appendChild(r);
+    });
+  };
+  $('#aq').oninput=draw;draw();
+}
+function auditIcon(a){return {register:'✚',plan_change:'⚙️',payout_request:'💸',payout_approved:'✅',payout_rejected:'⛔',payout_paid:'💰',member_block:'🚫',member_unblock:'✓',kyc_approve:'✅',kyc_reject:'⛔',kyc_submit:'📝',binary_close:'⚖️'}[a]||'•'}
+function auditLabel(a){return ({register:'Member registered',plan_change:'Plan setting changed',payout_request:'Payout requested',payout_approved:'Payout approved',payout_rejected:'Payout rejected',payout_paid:'Payout marked paid',member_block:'Member blocked',member_unblock:'Member unblocked',kyc_approve:'KYC approved',kyc_reject:'KYC rejected',kyc_submit:'KYC submitted',binary_close:'Daily binary closing run'}[a]||a)}
+
+/* ===================================================================
+   INIT
+   =================================================================== */
+loadDB();
+// expose for console debugging
+window.MLM={DB,resetDB,runBinaryClosing,Engine};
+if(!location.hash)location.hash=DB.session?(DB.session.role==='admin'?'a/dashboard':'m/dashboard'):'login';
+render();
+</script>
+</body>
+</html>
+</script>
+</body>
+</html>
