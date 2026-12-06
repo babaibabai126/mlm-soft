@@ -4,6 +4,13 @@
 
 Single self-contained `index.html` (mobile + desktop, no build step, no dependencies). Open it directly, or deploy it to any static host.
 
+## Features (v3 redesign)
+- **Member portal** — dashboard (wallet, KPIs, quick actions, earnings chart, income donut, binary cap, rank progress, announcements), binary genealogy tree, sponsor line, income statement, wallet + payout requests, **Team/Downline** directory, profile (KYC stepper, bank/docs, referrals), **Settings** page.
+- **Admin back office** — dashboard (live KPIs, joinings chart, income mix, binary closing, activity timeline), members (search + filters, **Add / Edit / Delete member**, KYC, block), payouts (approve/reject/mark paid), reports (top earners, CSV export), plan settings (compensation, 20 levels, rewards, payout rules), audit log, **announcements/broadcast**.
+- **CRUD** — logout, edit, delete everywhere (member edit-profile, change PIN, delete account; admin add/edit/delete member).
+- **UX** — dark mode toggle, ripple + hover + page-transition effects, animated count-up KPIs, floating action button, bottom-sheet modals on mobile, segmented controls, toggle switches, touch targets ≥44px, fully responsive.
+
+
 ## Demo credentials
 - Member: `M100001` / `1234`
 - Admin: `admin` / `admin` (toggle the role on the login card)
