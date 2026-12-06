@@ -1,15 +1,2 @@
-# OS / editor
-.DS_Store
-Thumbs.db
-*.swp
-.vscode/
-.idea/
-
-# Local server artifacts
-__pycache__/
-*.pyc
+.zcode-site/
 node_modules/
-
-# Backups
-*.bak
-*~
